@@ -1,4 +1,4 @@
-# Developer Guide — CSS Master
+# Developer Guide — CSS Master [original template]
 
 This document covers everything a developer needs to understand the codebase, extend it safely, and reason about the architecture.
 
