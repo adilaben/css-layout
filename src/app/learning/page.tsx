@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Grid, StretchHorizontal, BookOpen, Trophy, FlaskConical, Download, GraduationCap } from "lucide-react";
+import { Grid, StretchHorizontal, Trophy, FlaskConical, Download, GraduationCap } from "lucide-react";
 import type { Category } from "@/data/challenges";
 import { CHALLENGES_BY_CATEGORY, TOTAL_CHALLENGES } from "@/data/challenges";
 import { ChallengeEngine } from "@/components/learning/ChallengeEngine";

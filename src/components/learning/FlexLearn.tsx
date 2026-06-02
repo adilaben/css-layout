@@ -100,7 +100,7 @@ function InteractiveDemo<T extends string>({
         {[1, 2, 3].map((n) => <Box key={n} n={n} w={32} h={32} />)}
       </div>
       <p className="text-xs font-mono text-gray-500">
-        <span className="text-gray-400">/* live: */</span>{" "}
+        <span className="text-gray-400">live:</span>{" "}
         <span className="text-indigo-600 font-bold">{cssLine(active)}</span>
       </p>
     </div>
