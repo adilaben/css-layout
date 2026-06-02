@@ -23,7 +23,7 @@ const WrapControls: React.FC<WrapControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             flexWrap === "nowrap"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Single Line"
         >
@@ -40,7 +40,7 @@ const WrapControls: React.FC<WrapControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             flexWrap === "wrap"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Wrap to Next"
         >
@@ -57,7 +57,7 @@ const WrapControls: React.FC<WrapControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             flexWrap === "wrap-reverse"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Wrap Reverse"
         >

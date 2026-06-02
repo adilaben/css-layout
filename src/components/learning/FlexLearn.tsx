@@ -5,7 +5,7 @@ import React, { useState } from "react";
 // ─── Shared micro-components ───────────────────────────────────────────────────
 
 const Badge = ({ label }: { label: string }) => (
-  <span className="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">
+  <span className="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300">
     {label}
   </span>
 );
@@ -30,7 +30,7 @@ const Box = ({ n, w = 28, h = 28 }: { n: number; w?: number; h?: number }) => (
 // Container for mini static demos inside value cards
 const MiniDemo = ({ style, count = 3, h = 28, w = 28 }: { style: React.CSSProperties; count?: number; h?: number; w?: number }) => (
   <div
-    className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+    className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
     style={{ display: "flex", minHeight: 56, padding: 5, ...style }}
   >
     {Array.from({ length: count }, (_, i) => <Box key={i} n={i + 1} h={h} w={w} />)}
@@ -39,11 +39,11 @@ const MiniDemo = ({ style, count = 3, h = 28, w = 28 }: { style: React.CSSProper
 
 // A value card: static visual + label + description
 const ValCard = ({ value, desc, children }: { value: string; desc: string; children: React.ReactNode }) => (
-  <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden flex flex-col">
+  <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-sky-900/50 rounded-xl shadow-sm overflow-hidden flex flex-col">
     <div className="p-2 flex-1">{children}</div>
     <div className="px-2.5 pb-2.5">
-      <code className="text-[11px] text-indigo-700 font-mono font-bold leading-none">{value}</code>
-      <p className="text-[11px] text-gray-400 mt-0.5 leading-snug">{desc}</p>
+      <code className="text-[11px] text-sky-700 dark:text-sky-300 font-mono font-bold leading-none">{value}</code>
+      <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5 leading-snug">{desc}</p>
     </div>
   </div>
 );
@@ -57,7 +57,7 @@ const Sec = ({ id, badge, title, desc, children }: {
     <div>
       <Badge label={badge} />
       <h2 className="text-lg font-bold text-gray-900 mt-2 mb-1">{title}</h2>
-      <div className="text-sm text-gray-600 leading-relaxed">{desc}</div>
+      <div className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{desc}</div>
     </div>
     {children}
   </section>
@@ -77,7 +77,7 @@ function InteractiveDemo<T extends string>({
 }) {
   const [active, setActive] = useState<T>(initial);
   return (
-    <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4 space-y-3">
+    <div className="bg-sky-50 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/50 rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap gap-2">
         {values.map((v) => (
           <button
@@ -85,8 +85,8 @@ function InteractiveDemo<T extends string>({
             onClick={() => setActive(v)}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
               active === v
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "bg-white border border-gray-200 text-gray-600 hover:border-indigo-300"
+                ? "bg-sky-500 text-white shadow-sm"
+                : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-300 dark:hover:border-sky-600"
             }`}
           >
             {v}
@@ -94,14 +94,14 @@ function InteractiveDemo<T extends string>({
         ))}
       </div>
       <div
-        className="w-full rounded-xl border-2 border-indigo-200 bg-white transition-all duration-300"
+        className="w-full rounded-xl border-2 border-sky-200 dark:border-sky-700 bg-white dark:bg-slate-900 transition-all duration-300"
         style={{ display: "flex", minHeight: 80, padding: 8, gap: 6, ...render(active) }}
       >
         {[1, 2, 3].map((n) => <Box key={n} n={n} w={32} h={32} />)}
       </div>
       <p className="text-xs font-mono text-gray-500">
-        <span className="text-gray-400">/* live: */</span>{" "}
-        <span className="text-indigo-600 font-bold">{cssLine(active)}</span>
+        <span className="text-gray-600 dark:text-gray-400">/* live: */</span>{" "}
+        <span className="text-sky-600 dark:text-sky-400 font-bold">{cssLine(active)}</span>
       </p>
     </div>
   );
@@ -134,7 +134,7 @@ export const FlexLearn: React.FC = () => (
         <a
           key={id}
           href={`#flex-${id}`}
-          className="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium hover:bg-indigo-100 transition-colors"
+          className="px-3 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-300 text-xs font-medium hover:bg-sky-100 dark:hover:bg-sky-900/40 transition-colors"
         >
           {label}
         </a>
@@ -145,26 +145,26 @@ export const FlexLearn: React.FC = () => (
     <Sec id="intro" badge="display: flex" title="What is Flexbox?" desc={
       <>
         Flexbox is a <strong>one-dimensional</strong> layout model — it arranges items in a single row <em>or</em> column at a time.
-        Add <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">display: flex</code> to a <strong>container element</strong> and its direct children automatically become <em>flex items</em>.
+        Add <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">display: flex</code> to a <strong>container element</strong> and its direct children automatically become <em>flex items</em>.
         It is ideal for navigation bars, button groups, aligned cards, and any UI that needs items distributed along one axis.
       </>
     }>
       {/* Axes diagram */}
-      <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5">
-        <p className="text-xs font-bold text-indigo-700 uppercase tracking-wide mb-4">The Two Axes</p>
-        <div className="relative bg-white rounded-lg border border-indigo-100 p-4" style={{ minHeight: 110 }}>
+      <div className="bg-sky-50 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/50 rounded-xl p-5">
+        <p className="text-xs font-bold text-sky-700 dark:text-sky-300 uppercase tracking-wide mb-4">The Two Axes</p>
+        <div className="relative bg-white dark:bg-slate-900 rounded-lg border border-sky-100 dark:border-sky-900/50 p-4" style={{ minHeight: 110 }}>
           {/* Main axis */}
           <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 flex items-center">
-            <div className="flex-1 h-0.5 bg-indigo-400" />
-            <div className="border-t-[5px] border-b-[5px] border-l-[9px] border-transparent border-l-indigo-400" />
+            <div className="flex-1 h-0.5 bg-sky-400" />
+            <div className="border-t-[5px] border-b-[5px] border-l-[9px] border-transparent border-l-sky-400" />
           </div>
-          <span className="absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-indigo-600 bg-white px-1">main axis (flex-direction: row)</span>
+          <span className="absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-sky-600 dark:text-sky-400 bg-white dark:bg-slate-900 px-1">main axis (flex-direction: row)</span>
           {/* Cross axis */}
           <div className="absolute left-1/2 top-6 bottom-4 -translate-x-1/2 flex flex-col items-center">
-            <div className="flex-1 w-0.5 bg-purple-400" />
-            <div className="border-l-[5px] border-r-[5px] border-t-[9px] border-transparent border-t-purple-400" />
+            <div className="flex-1 w-0.5 bg-violet-400" />
+            <div className="border-l-[5px] border-r-[5px] border-t-[9px] border-transparent border-t-violet-400" />
           </div>
-          <span className="absolute bottom-3 left-[54%] text-xs font-bold text-purple-600 bg-white px-1">cross axis</span>
+          <span className="absolute bottom-3 left-[54%] text-xs font-bold text-violet-600 dark:text-violet-400 bg-white dark:bg-slate-900 px-1">cross axis</span>
           {/* Flex items */}
           <div className="flex gap-3 items-center justify-center h-16">
             {[1, 2, 3].map((n) => <Box key={n} n={n} w={36} h={36} />)}
@@ -270,7 +270,7 @@ export const FlexLearn: React.FC = () => (
         ] as const).map(({ v, d }) => (
           <ValCard key={v} value={v} desc={d}>
             <div
-              className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+              className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
               style={{ display: "flex", flexWrap: v, gap: 4, padding: 5, minHeight: 60 }}
             >
               {[1, 2, 3, 4, 5].map((n) => <Box key={n} n={n} w={26} />)}
@@ -287,8 +287,8 @@ export const FlexLearn: React.FC = () => (
     {/* ── 6. align-content ───────────────────────────────── */}
     <Sec id="align-content" badge="align-content" title="Align Content" desc={
       <>
-        When items wrap into <strong>multiple rows</strong>, <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">align-content</code> distributes those rows on the cross axis — just like <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">justify-content</code> handles items on the main axis.
-        Has no effect with a single row (<code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">flex-wrap: wrap</code> must be set).
+        When items wrap into <strong>multiple rows</strong>, <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">align-content</code> distributes those rows on the cross axis — just like <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">justify-content</code> handles items on the main axis.
+        Has no effect with a single row (<code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">flex-wrap: wrap</code> must be set).
       </>
     }>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -302,7 +302,7 @@ export const FlexLearn: React.FC = () => (
         ] as const).map(({ v, d }) => (
           <ValCard key={v} value={v} desc={d}>
             <div
-              className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50"
+              className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700  bg-gray-50 dark:bg-slate-800"
               style={{ display: "flex", flexWrap: "wrap", alignContent: v, gap: 3, padding: 5, minHeight: 80 }}
             >
               {[1, 2, 3, 4, 5, 6].map((n) => <Box key={n} n={n} w={22} h={22} />)}
@@ -343,19 +343,19 @@ export const FlexLearn: React.FC = () => (
     <Sec id="grow" badge="flex-grow" title="Flex Grow" desc="Defines how much free space an item absorbs. Value is a proportion — flex-grow: 2 takes twice as much remaining space as flex-grow: 1. Default is 0 (no growing).">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <ValCard value="all flex-grow: 0" desc="Items keep natural size; space is left over">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => <Box key={n} n={n} />)}
           </div>
         </ValCard>
         <ValCard value="all flex-grow: 1" desc="Items share remaining space equally">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => (
               <div key={n} className={`${COLORS[n - 1]} rounded flex items-center justify-center text-white font-bold`} style={{ flexGrow: 1, height: 28, fontSize: 10 }}>{n}</div>
             ))}
           </div>
         </ValCard>
         <ValCard value="item 2: flex-grow: 2" desc="Item 2 takes twice the free space">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => (
               <div key={n} className={`${COLORS[n - 1]} rounded flex items-center justify-center text-white font-bold`} style={{ flexGrow: n === 2 ? 2 : 1, height: 28, fontSize: 10 }}>{n}</div>
             ))}
@@ -371,14 +371,14 @@ export const FlexLearn: React.FC = () => (
     <Sec id="shrink" badge="flex-shrink" title="Flex Shrink" desc="Controls how much an item shrinks when the container is too small. Default is 1 (all shrink equally). Set to 0 to prevent an item from ever shrinking.">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <ValCard value="all flex-shrink: 1 (default)" desc="All items shrink proportionally to fit">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex overflow-hidden" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex overflow-hidden" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => (
               <div key={n} className={`${COLORS[n - 1]} rounded flex items-center justify-center text-white font-bold`} style={{ flexBasis: 80, flexShrink: 1, height: 28, fontSize: 10 }}>{n}</div>
             ))}
           </div>
         </ValCard>
         <ValCard value="item 2: flex-shrink: 0" desc="Item 2 holds its size; siblings absorb the squeeze">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex overflow-hidden" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex overflow-hidden" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => (
               <div key={n} className={`${COLORS[n - 1]} rounded flex items-center justify-center text-white font-bold`} style={{ flexBasis: 80, flexShrink: n === 2 ? 0 : 1, height: 28, fontSize: 10 }}>{n}</div>
             ))}
@@ -392,27 +392,27 @@ export const FlexLearn: React.FC = () => (
     {/* ── 10. flex shorthand ─────────────────────────────── */}
     <Sec id="shorthand" badge="flex" title="The flex Shorthand" desc={
       <>
-        Combines <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">flex-grow</code>, <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">flex-shrink</code>, and <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">flex-basis</code> into one property.
-        The most common value is <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">flex: 1</code> which expands to <code className="text-indigo-600 text-xs bg-indigo-50 px-1 rounded">1 1 0%</code> — items start at zero width and grow equally.
+        Combines <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">flex-grow</code>, <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">flex-shrink</code>, and <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">flex-basis</code> into one property.
+        The most common value is <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">flex: 1</code> which expands to <code className="text-sky-600 dark:text-sky-400 text-xs bg-sky-50 dark:bg-sky-950/30 px-1 rounded">1 1 0%</code> — items start at zero width and grow equally.
       </>
     }>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <ValCard value="flex: 1" desc="Equal share — expands to 1 1 0%">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => (
               <div key={n} className={`${COLORS[n - 1]} rounded flex items-center justify-center text-white font-bold`} style={{ flex: 1, height: 28, fontSize: 10 }}>{n}</div>
             ))}
           </div>
         </ValCard>
         <ValCard value="flex: 0 0 auto" desc="No grow, no shrink — natural content size">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => (
               <Box key={n} n={n} />
             ))}
           </div>
         </ValCard>
         <ValCard value="2 on item 2" desc="Item 2 is twice as wide as its siblings">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[1, 2, 3].map((n) => (
               <div key={n} className={`${COLORS[n - 1]} rounded flex items-center justify-center text-white font-bold`} style={{ flex: n === 2 ? 2 : 1, height: 28, fontSize: 10 }}>{n}</div>
             ))}
@@ -437,7 +437,7 @@ export const FlexLearn: React.FC = () => (
         ] as const).map(({ v, d }) => (
           <ValCard key={v} value={v} desc={d}>
             <div
-              className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex"
+              className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex"
               style={{ gap: 4, padding: 5, minHeight: 76, alignItems: "center" }}
             >
               <Box n={1} />
@@ -461,14 +461,14 @@ export const FlexLearn: React.FC = () => (
     <Sec id="order" badge="order" title="Order" desc="Changes the visual order of items without touching the DOM. Lower order values appear first. All items default to order: 0. Useful for responsive reordering.">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <ValCard value="default (order: 0)" desc="Visual order matches source order: A B C">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {["A", "B", "C"].map((l, i) => (
               <div key={l} className={`${COLORS[i]} rounded flex items-center justify-center text-white font-bold`} style={{ width: 32, height: 28, fontSize: 10 }}>{l}</div>
             ))}
           </div>
         </ValCard>
         <ValCard value="order: -1 on C" desc="C appears first — lower value wins">
-          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
+          <div className="w-full rounded-lg border-2 border-dashed border-gray-200 dark:border-sky-700 bg-gray-50 dark:bg-slate-800 flex" style={{ gap: 4, padding: 5, minHeight: 56 }}>
             {[
               { l: "C", o: -1, c: COLORS[2] },
               { l: "A", o: 0,  c: COLORS[0] },

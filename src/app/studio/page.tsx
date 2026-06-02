@@ -19,7 +19,7 @@ const LayoutStudio: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-purple-50 to-pink-50 py-8">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50 dark:bg-slate-950 py-8 transition-colors">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <LayoutSelector
           selectedLayout={selectedLayout}

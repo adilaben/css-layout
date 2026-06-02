@@ -1,81 +1,41 @@
-const InstructionsTooltip = () => {
-  return (
-    <div className="absolute z-50 md:left-1/2 md:transform md:-translate-x-1/2 mt-3 w-80 bg-gradient-to-br from-indigo-50 via-white to-purple-50 text-gray-800 text-sm p-5 rounded-xl shadow-2xl border border-indigo-100 hidden group-hover:flex flex-col gap-3 transition-all duration-300 ease-in-out hover:shadow-[0_10px_20px_rgba(99,102,241,0.2)]">
-      <h2 className="text-xl font-bold text-indigo-700 bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-        How to Use FlexStudio
-      </h2>
-      <ul className="space-y-2 pl-0">
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">3 Boxes:</strong>{" "}
-            Start with 3 boxes to arrange.
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">Drag:</strong>{" "}
-            Move boxes by dragging them.
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">
-              Direction:
-            </strong>{" "}
-            Pick horizontal or vertical layout (colored boxes show order;
-            reversed if flipped).
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">Spread:</strong>{" "}
-            Choose how boxes spread out across the line.
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">Align:</strong>{" "}
-            Set how boxes line up vertically or horizontally.
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">Wrap:</strong>{" "}
-            Decide if boxes stay in one line or wrap to new lines.
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">Gap:</strong>{" "}
-            Space between boxes (in pixels).
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">Groups:</strong>{" "}
-            &ldquo;Make Group&rdquo; turns a box into a mini-layout with 3 sub-boxes.
-          </span>
-        </li>
-        <li className="flex items-start gap-2">
-          <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-          <span>
-            <strong className="font-semibold text-indigo-600">
-              Add/Reset:
-            </strong>{" "}
-            &ldquo;Add Item&rdquo; for more boxes, &ldquo;Reset&rdquo; to 3.
-          </span>
-        </li>
-      </ul>
+const tips = [
+  { label: "Drag",       text: "Drag items to reorder them in the container." },
+  { label: "Direction",  text: "Set main axis direction with flex-direction controls." },
+  { label: "Spread",     text: "Distribute items along the main axis with justify-content." },
+  { label: "Align",      text: "Align items on the cross axis with align-items." },
+  { label: "Wrap",       text: "Allow items to wrap onto new lines with flex-wrap." },
+  { label: "Gap",        text: "Set spacing between items (in pixels)." },
+  { label: "Groups",     text: '"Make Group" converts an item into a nested flex container.' },
+  { label: "Add/Reset",  text: '"Add Item" for more boxes, "Reset" to return to defaults.' },
+];
+
+const InstructionsTooltip = () => (
+  <div className="
+    absolute z-50 right-0 mt-2 w-72
+    bg-white dark:bg-slate-900
+    border border-slate-200 dark:border-slate-700
+    rounded-xl shadow-xl shadow-slate-200/50 dark:shadow-black/40
+    hidden group-hover:flex flex-col
+    transition-all duration-200
+  ">
+    {/* Header */}
+    <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+      <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">How to Use Flex Studio</h3>
+      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Quick reference guide</p>
     </div>
-  );
-};
+
+    {/* Tips */}
+    <ul className="p-3 space-y-2">
+      {tips.map(({ label, text }) => (
+        <li key={label} className="flex items-start gap-2.5">
+          <span className="flex-shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300">
+            {label}
+          </span>
+          <span className="text-xs text-slate-600 dark:text-slate-400 leading-snug">{text}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 export default InstructionsTooltip;

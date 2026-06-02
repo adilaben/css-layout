@@ -56,3 +56,13 @@
   background: #38024f;
   left: 3px;
 }
+
+/* Dark mode overrides */
+.dark .cell {
+  background: rgba(139, 92, 246, 0.18);
+}
+
+.dark .selected {
+  background: rgba(139, 92, 246, 0.45);
+  border-color: #7c3aed;
+}

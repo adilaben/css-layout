@@ -14,40 +14,40 @@ const HowItWorks = () => {
   const [activeTab, setActiveTab] = useState("learning");
 
   const tabs = [
-    { id: "learning", label: "Learning Mode", color: "indigo" },
-    { id: "studio", label: "Layout Studio", color: "purple" },
+    { id: "learning", label: "Learning Mode" },
+    { id: "studio",   label: "Layout Studio"  },
   ];
 
   const learningSteps = [
     {
       icon: BookOpen,
-      bgColor: "bg-amber-100",
-      textColor: "text-amber-600",
-      numberBgColor: "bg-amber-500",
+      bg: "bg-amber-100 dark:bg-amber-900/30",
+      color: "text-amber-600 dark:text-amber-400",
+      badge: "bg-amber-500",
       title: "Read the Guide",
       text: "Study every Flexbox & Grid property with interactive live demos and code examples",
     },
     {
       icon: FlaskConical,
-      bgColor: "bg-indigo-100",
-      textColor: "text-indigo-600",
-      numberBgColor: "bg-indigo-500",
+      bg: "bg-sky-100 dark:bg-sky-900/30",
+      color: "text-sky-600 dark:text-sky-400",
+      badge: "bg-sky-500",
       title: "Practice in Sandbox",
       text: "Experiment freely with CSS properties — no pressure, no scoring",
     },
     {
       icon: Code2,
-      bgColor: "bg-purple-100",
-      textColor: "text-purple-600",
-      numberBgColor: "bg-purple-500",
+      bg: "bg-violet-100 dark:bg-violet-900/30",
+      color: "text-violet-600 dark:text-violet-400",
+      badge: "bg-violet-500",
       title: "Take the Challenges",
       text: "Quiz yourself with 30 challenges across Beginner, Intermediate, and Advanced levels",
     },
     {
       icon: FileBadge2,
-      bgColor: "bg-green-100",
-      textColor: "text-green-600",
-      numberBgColor: "bg-green-500",
+      bg: "bg-emerald-100 dark:bg-emerald-900/30",
+      color: "text-emerald-600 dark:text-emerald-400",
+      badge: "bg-emerald-500",
       title: "Earn a Certificate",
       text: "Complete all levels to download a free certificate — no account needed.",
     },
@@ -56,254 +56,171 @@ const HowItWorks = () => {
   const studioSteps = [
     {
       icon: LayoutGrid,
-      color: "blue",
-      bgColor: "bg-amber-100",
-      textColor: "text-amber-600",
-      numberBgColor: "bg-amber-500",
+      bg: "bg-amber-100 dark:bg-amber-900/30",
+      color: "text-amber-600 dark:text-amber-400",
+      badge: "bg-amber-500",
       title: "Create Layout",
       text: "Drag and arrange elements visually on your canvas",
     },
     {
       icon: Settings,
-      color: "purple",
-      bgColor: "bg-indigo-100",
-      textColor: "text-indigo-600",
-      numberBgColor: "bg-indigo-500",
+      bg: "bg-sky-100 dark:bg-sky-900/30",
+      color: "text-sky-600 dark:text-sky-400",
+      badge: "bg-sky-500",
       title: "Adjust Properties",
       text: "Fine-tune spacing, alignment, and other CSS properties",
     },
     {
       icon: Code,
-      color: "indigo",
-      bgColor: "bg-purple-100",
-      textColor: "text-purple-600",
-      numberBgColor: "bg-purple-500",
+      bg: "bg-violet-100 dark:bg-violet-900/30",
+      color: "text-violet-600 dark:text-violet-400",
+      badge: "bg-violet-500",
       title: "See Code",
       text: "Watch the code generate in real-time as you design",
     },
     {
       icon: Clipboard,
-      color: "green",
-      bgColor: "bg-green-100",
-      textColor: "text-green-600",
-      numberBgColor: "bg-green-500",
+      bg: "bg-emerald-100 dark:bg-emerald-900/30",
+      color: "text-emerald-600 dark:text-emerald-400",
+      badge: "bg-emerald-500",
       title: "Export Code",
-      text: "Copy Tailwind, or native CSS code for your project",
+      text: "Copy Tailwind or native CSS code for your project",
     },
   ];
 
-  return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <div className="text-center mb-12">
-        <p className="text-sm font-medium text-indigo-600 uppercase tracking-wider">
-          Simple Process
-        </p>
-        <h2 className="text-3xl md:text-4xl font-bold mt-2">
-          How CSS Master Works
-        </h2>
-        <div className="h-1 w-24 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mx-auto mt-4"></div>
-        <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
-          Choose your path: practice through challenges or design visually with
-          instant code generation.
-        </p>
-      </div>
+  const steps = activeTab === "learning" ? learningSteps : studioSteps;
 
-      {/* Tabs */}
-      <div className="max-w-3xl mx-auto mb-10">
-        <div className="flex justify-center">
-          <div className="inline-flex p-1 bg-gray-100 rounded-lg">
+  return (
+    <section className="bg-slate-50 dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+
+        {/* Header */}
+        <div className="text-center mb-12">
+          <p className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-widest mb-2">
+            Simple Process
+          </p>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
+            How CSS Master Works
+          </h2>
+          <div className="h-1 w-16 bg-sky-500 rounded-full mx-auto mt-4" />
+          <p className="mt-4 text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
+            Choose your path: follow the guided learning flow or design visually with instant code generation.
+          </p>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex justify-center mb-10">
+          <div className="inline-flex p-1 bg-slate-200 dark:bg-slate-800 rounded-xl">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                className={`px-6 py-2 font-medium transition-all ${
-                  activeTab === tab.id
-                    ? "bg-white shadow-sm rounded-md text-" + tab.color + "-600"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
                 onClick={() => setActiveTab(tab.id)}
+                className={`px-5 py-2 text-sm font-medium rounded-lg transition-all ${
+                  activeTab === tab.id
+                    ? "bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 shadow-sm"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                }`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* Learning Mode Process */}
-      <div className="grid md:grid-cols-4 gap-8">
-        {(activeTab === "learning" ? learningSteps : studioSteps).map(
-          (step, index) => (
-            <div key={index} className="text-center">
-              <div className="relative inline-block">
-                <div
-                  className={`w-16 h-16 ${step.bgColor} rounded-full flex items-center justify-center mx-auto mb-4`}
-                >
-                  <step.icon className={`w-8 h-8 ${step.textColor}`} />
+        {/* Steps */}
+        <div className="grid md:grid-cols-4 gap-8">
+          {steps.map((step, index) => (
+            <div key={index} className="text-center group">
+              <div className="relative inline-block mb-4">
+                <div className={`w-16 h-16 ${step.bg} rounded-2xl flex items-center justify-center mx-auto transition-transform group-hover:-translate-y-1`}>
+                  <step.icon className={`w-7 h-7 ${step.color}`} />
                 </div>
-                <div
-                  className={`absolute top-0 right-0 w-6 h-6 ${step.numberBgColor} bg-${step.numberBgColor}-500 rounded-full text-white flex items-center justify-center text-sm font-bold`}
-                >
+                <div className={`absolute -top-1.5 -right-1.5 w-6 h-6 ${step.badge} rounded-full text-white text-xs font-bold flex items-center justify-center shadow-sm`}>
                   {index + 1}
                 </div>
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                {step.title}
-              </h3>
-              <p className="text-gray-600">{step.text}</p>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{step.title}</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{step.text}</p>
             </div>
-          )
-        )}
-      </div>
-
-      {/* Example Preview */}
-      <div className="mt-16 mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
-        <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium text-gray-700">
-              {activeTab === "learning"
-                ? "Learning Mode Example"
-                : "Layout Studio Example"}
-            </h3>
-            <div className="px-3 py-1 text-xs bg-indigo-100 text-indigo-700 rounded-full font-medium">
-              {activeTab === "learning" ? "Grid Challenge" : "Code Generation"}
-            </div>
-          </div>
+          ))}
         </div>
 
-        <div className="p-6">
-          {activeTab === "learning" && (
-            <div className="flex flex-col md:flex-row gap-6 items-center">
-              <div className="w-full md:w-1/2">
-                <div className="p-4 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300">
-                  <div className="grid grid-cols-3 gap-2 h-32">
-                    <div className="bg-indigo-200 rounded flex items-center justify-center text-indigo-700 font-medium">
-                      1
-                    </div>
-                    <div className="bg-indigo-300 rounded flex items-center justify-center text-indigo-800 font-medium">
-                      2
-                    </div>
-                    <div className="bg-indigo-400 rounded flex items-center justify-center text-white font-medium">
-                      3
-                    </div>
-                    <div className="bg-purple-200 rounded flex items-center justify-center text-purple-700 font-medium">
-                      4
-                    </div>
-                    <div className="bg-purple-300 col-span-2 rounded flex items-center justify-center text-purple-800 font-medium">
-                      5
+        {/* Example preview */}
+        <div className="mt-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              {activeTab === "learning" ? "Challenge preview" : "Studio preview"}
+            </h3>
+            <span className="px-2.5 py-1 text-xs font-medium bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 rounded-full">
+              {activeTab === "learning" ? "Grid Challenge" : "Code Generation"}
+            </span>
+          </div>
+
+          <div className="p-6">
+            {activeTab === "learning" && (
+              <div className="flex flex-col md:flex-row gap-6 items-center">
+                <div className="w-full md:w-1/2">
+                  <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 border-dashed">
+                    <div className="grid grid-cols-3 gap-2 h-32">
+                      <div className="bg-sky-200 dark:bg-sky-900/60 rounded-lg flex items-center justify-center text-sky-700 dark:text-sky-300 font-bold text-sm">1</div>
+                      <div className="bg-sky-300 dark:bg-sky-800/80 rounded-lg flex items-center justify-center text-sky-800 dark:text-sky-200 font-bold text-sm">2</div>
+                      <div className="bg-sky-400 dark:bg-sky-700 rounded-lg flex items-center justify-center text-white font-bold text-sm">3</div>
+                      <div className="bg-amber-200 dark:bg-amber-900/60 rounded-lg flex items-center justify-center text-amber-700 dark:text-amber-300 font-bold text-sm">4</div>
+                      <div className="bg-amber-300 dark:bg-amber-800/80 col-span-2 rounded-lg flex items-center justify-center text-amber-800 dark:text-amber-200 font-bold text-sm">5</div>
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="w-full md:w-1/2">
-                <p className="text-gray-700 mb-3 font-medium" id="grid">
-                  Create this grid layout:
-                </p>
-                <div className="space-y-2">
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md">
-                    <div className="flex items-center">
-                      <input
-                        type="radio"
-                        id="option1"
-                        name="grid"
-                        className="mr-2"
-                        aria-labelledby="grid option1"
-                        readOnly
-                      />
-                      <code className="text-sm text-gray-800">
-                        grid-template-columns: repeat(3, 2fr);
-                      </code>
+                <div className="w-full md:w-1/2 space-y-2">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Which CSS creates this layout?</p>
+                  {[
+                    { code: "grid-template-columns: repeat(3, 2fr);", correct: false },
+                    { code: "grid-template-columns: 1fr 2fr 1fr;", correct: false },
+                    { code: "grid-template-columns: repeat(3, 1fr);", correct: true },
+                  ].map(({ code, correct }) => (
+                    <div key={code}
+                      className={`p-2.5 rounded-xl border flex items-center gap-2 ${
+                        correct
+                          ? "bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800"
+                          : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                      }`}
+                    >
+                      <input type="radio" readOnly checked={correct} className="accent-sky-500" />
+                      <code className={`text-xs ${correct ? "text-sky-700 dark:text-sky-300 font-medium" : "text-slate-600 dark:text-slate-400"}`}>{code}</code>
                     </div>
-                  </div>
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md">
-                    <div className="flex items-center">
-                      <input
-                        type="radio"
-                        id="option2"
-                        name="grid"
-                        className="mr-2"
-                        aria-labelledby="grid option2"
-                        readOnly
-                      />
-                      <code className="text-sm text-gray-800">
-                        grid-template-columns: 1fr 2fr 1fr;
-                      </code>
-                    </div>
-                  </div>
-                  <div className="p-2 bg-indigo-50 border border-indigo-200 rounded-md">
-                    <div className="flex items-center">
-                      <input
-                        type="radio"
-                        id="option3"
-                        name="grid"
-                        className="mr-2"
-                        checked
-                        aria-labelledby="grid option3"
-                        readOnly
-                      />
-                      <code className="text-sm text-indigo-800">
-                        grid-template-columns: repeat(3, 1fr);
-                      </code>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {activeTab === "studio" && (
-            <div className="flex flex-col md:flex-row gap-6 items-center">
-              <div className="w-full md:w-1/2">
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                  <div className="bg-white p-3 rounded border border-gray-200 shadow-sm">
-                    <div className="flex flex-col gap-2">
-                      <div className="w-full h-8 bg-indigo-200 rounded flex items-center justify-center text-indigo-700 font-medium">
-                        1
-                      </div>
+            {activeTab === "studio" && (
+              <div className="flex flex-col md:flex-row gap-6 items-center">
+                <div className="w-full md:w-1/2">
+                  <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col gap-2">
+                      <div className="w-full h-8 bg-sky-200 dark:bg-sky-900/60 rounded flex items-center justify-center text-sky-700 dark:text-sky-300 font-bold text-xs">1</div>
                       <div className="flex gap-2">
-                        <div className="w-1/3 h-20 bg-purple-200 rounded flex items-center justify-center text-indigo-700 font-medium">
-                          2
-                        </div>
-                        <div className="w-2/3 h-20 bg-blue-100 rounded flex items-center justify-center text-indigo-700 font-medium">
-                          3
-                        </div>
+                        <div className="w-1/3 h-20 bg-amber-200 dark:bg-amber-900/60 rounded flex items-center justify-center text-amber-700 dark:text-amber-300 font-bold text-xs">2</div>
+                        <div className="w-2/3 h-20 bg-slate-100 dark:bg-slate-800 rounded flex items-center justify-center text-slate-500 dark:text-slate-400 font-bold text-xs">3</div>
                       </div>
-                      <div className="w-full h-8 bg-indigo-200 rounded flex items-center justify-center text-indigo-700 font-medium">
-                        4
-                      </div>
+                      <div className="w-full h-8 bg-sky-200 dark:bg-sky-900/60 rounded flex items-center justify-center text-sky-700 dark:text-sky-300 font-bold text-xs">4</div>
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="w-full md:w-1/2">
-                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                  <div className="flex mb-3">
-                    <div className="px-2 py-1 rounded-t-md bg-indigo-100 text-indigo-700 text-xs font-medium border border-indigo-200 border-b-0">
-                      Tailwind CSS
-                    </div>
-                    {/* <div className="px-2 py-1 rounded-t-md bg-gray-100 text-gray-500 text-xs font-medium border border-gray-200 border-b-0 ml-1">
-                      Bootstrap
-                    </div> */}
-                    <div className="px-2 py-1 rounded-t-md bg-gray-100 text-gray-500 text-xs font-medium border border-gray-200 border-b-0 ml-1">
-                      CSS
-                    </div>
-                  </div>
-
-                  <div className="bg-gray-800 rounded-md p-3 font-mono text-xs text-gray-200 overflow-x-auto">
-                    <pre>{`<div class="flex flex-col gap-2 p-3 bg-white rounded border border-gray-200 shadow-sm">
-  <div class="w-full h-8 bg-indigo-200 rounded">1</div>
+                <div className="w-full md:w-1/2">
+                  <div className="bg-slate-950 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-x-auto">
+                    <pre>{`<div class="flex flex-col gap-2 p-3">
+  <div class="h-8 bg-sky-200 rounded">1</div>
   <div class="flex gap-2">
-    <div class="w-1/3 h-20 bg-purple-200 rounded">2</div>
-    <div class="w-2/3 h-20 bg-blue-100 rounded">3</div>
+    <div class="w-1/3 h-20 bg-amber-200">2</div>
+    <div class="w-2/3 h-20 bg-slate-100">3</div>
   </div>
-  <div class="w-full h-8 bg-indigo-200 rounded">4</div>
+  <div class="h-8 bg-sky-200 rounded">4</div>
 </div>`}</pre>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </section>

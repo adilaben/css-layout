@@ -36,16 +36,16 @@ const CATEGORY_TABS: CategoryTab[] = [
     icon: <StretchHorizontal className="w-5 h-5" />,
     label: "Flexbox",
     count: CHALLENGES_BY_CATEGORY.flexbox.length,
-    accent: "indigo",
-    activeClass: "bg-indigo-600 text-white shadow-md shadow-indigo-200",
+    accent: "sky",
+    activeClass: "bg-sky-500 text-white shadow-md shadow-sky-200 dark:shadow-sky-900/40",
   },
   {
     id: "grid",
     icon: <Grid className="w-5 h-5" />,
     label: "CSS Grid",
     count: CHALLENGES_BY_CATEGORY.grid.length,
-    accent: "purple",
-    activeClass: "bg-purple-600 text-white shadow-md shadow-purple-200",
+    accent: "violet",
+    activeClass: "bg-violet-600 text-white shadow-md shadow-violet-200 dark:shadow-violet-900/40",
   },
 ];
 
@@ -86,43 +86,102 @@ const LearningMode: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50 dark:bg-slate-950 py-8 transition-colors">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Page header */}
-        <header className="mb-8">
+        {/* <header className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-indigo-100 rounded-xl">
-              <BookOpen className="w-6 h-6 text-indigo-600" />
+            <div className="p-2 bg-sky-100 dark:bg-sky-900/30 rounded-xl">
+              <BookOpen className="w-6 h-6 text-sky-600 dark:text-sky-400" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
               CSS Layout Challenges
             </h1>
           </div>
-          <p className="text-gray-600 max-w-xl">
+          <p className="text-slate-600 dark:text-slate-400 max-w-xl">
             Look at the visual preview and pick the correct CSS property. Track your streak
             and master every layout concept.
           </p>
 
-          {/* Global stats pill */}
-          <div className="mt-3 inline-flex items-center gap-2 bg-white border border-gray-200 rounded-full px-4 py-1.5 shadow-sm">
+          <div className="mt-3 inline-flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-4 py-1.5 shadow-sm">
             <Trophy size={14} className="text-amber-500" />
-            <span className="text-sm text-gray-600">
-              <span className="font-semibold text-gray-900">{TOTAL_CHALLENGES}</span> challenges across Flexbox &amp; Grid
+            <span className="text-sm text-slate-600 dark:text-slate-400">
+              <span className="font-semibold text-slate-900 dark:text-slate-100">{TOTAL_CHALLENGES}</span> challenges across Flexbox &amp; Grid
             </span>
           </div>
-        </header>
+        </header> */}
+
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 mb-6 transition-colors">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button
+              onClick={() => setMode("learn")}
+              aria-pressed={mode === "learn"}
+              className={`flex items-center gap-3 p-3 rounded-xl border-l-4 transition-all duration-200 ${mode === "learn"
+                  ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
+                  : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                }`}
+            >
+              <div className={`p-2 rounded-lg transition-colors ${mode === "learn"
+                  ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                }`}>
+                <GraduationCap size={14} />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-sm">Learn</p>
+              </div>
+            </button>
+
+            <button
+              onClick={() => setMode("sandbox")}
+              aria-pressed={mode === "sandbox"}
+              className={`flex items-center gap-3 p-3 rounded-xl border-l-4 transition-all duration-200 ${mode === "sandbox"
+                  ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
+                  : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                }`}
+            >
+              <div className={`p-2 rounded-lg transition-colors ${mode === "sandbox"
+                  ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                }`}>
+                <FlaskConical size={14} />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-sm">Sandbox</p>
+              </div>
+            </button>
+
+            <button
+              onClick={() => setMode("challenge")}
+              aria-pressed={mode === "challenge"}
+              className={`flex items-center gap-3 p-3 rounded-xl border-l-4 transition-all duration-200 ${mode === "challenge"
+                  ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
+                  : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                }`}
+            >
+              <div className={`p-2 rounded-lg transition-colors ${mode === "challenge"
+                  ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                }`}>
+                <Trophy size={14} />
+              </div>
+              <div className="text-left">
+                <p className="font-semibold text-sm">Challenge</p>
+              </div>
+            </button>
+          </div>
+        </div>
 
         {/* Mode switch */}
-        <div className="flex items-center gap-1 mb-6 bg-white border border-gray-200 rounded-xl p-1 shadow-sm w-fit flex-wrap">
+        {/*<div className="flex items-center gap-1 mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1 shadow-sm w-fit flex-wrap">
           <button
             onClick={() => setMode("learn")}
             aria-pressed={mode === "learn"}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              mode === "learn"
-                ? "bg-indigo-600 text-white shadow"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${mode === "learn"
+                ? "bg-sky-500 text-white shadow"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+              }`}
           >
             <GraduationCap size={14} />
             Learn
@@ -130,11 +189,10 @@ const LearningMode: React.FC = () => {
           <button
             onClick={() => setMode("sandbox")}
             aria-pressed={mode === "sandbox"}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              mode === "sandbox"
-                ? "bg-indigo-600 text-white shadow"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${mode === "sandbox"
+                ? "bg-sky-500 text-white shadow"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+              }`}
           >
             <FlaskConical size={14} />
             Sandbox
@@ -142,16 +200,15 @@ const LearningMode: React.FC = () => {
           <button
             onClick={() => setMode("challenge")}
             aria-pressed={mode === "challenge"}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              mode === "challenge"
-                ? "bg-indigo-600 text-white shadow"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${mode === "challenge"
+                ? "bg-sky-500 text-white shadow"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+              }`}
           >
             <Trophy size={14} />
             Challenge
           </button>
-        </div>
+        </div> */}
 
         {/* Category tabs */}
         <nav aria-label="Layout category" className="flex gap-3 mb-6 flex-wrap">
@@ -160,18 +217,16 @@ const LearningMode: React.FC = () => {
               key={tab.id}
               onClick={() => setCategory(tab.id)}
               aria-pressed={category === tab.id}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                category === tab.id
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${category === tab.id
                   ? tab.activeClass
-                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 shadow-sm"
-              }`}
+                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm"
+                }`}
             >
               {tab.icon}
               <span>{tab.label}</span>
               <span
-                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                  category === tab.id ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
-                }`}
+                className={`text-xs font-bold px-2 py-0.5 rounded-full ${category === tab.id ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
+                  }`}
               >
                 {tab.count}
               </span>
@@ -180,7 +235,7 @@ const LearningMode: React.FC = () => {
         </nav>
 
         {/* Main content */}
-        <main className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8">
+        <main className="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-100 dark:border-slate-800 p-6 sm:p-8">
           {mode === "learn" ? (
             <>
               {category === "flexbox" && <FlexLearn />}
@@ -204,7 +259,7 @@ const LearningMode: React.FC = () => {
 
         {/* Certificate banner — shown when all 6 levels have been attempted */}
         {allComplete && (
-          <div className="mt-6 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="mt-6 bg-gradient-to-r from-sky-500 to-cyan-500 rounded-2xl p-5 sm:p-6 text-white shadow-lg shadow-sky-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
                 <Trophy className="w-5 h-5" />
@@ -218,7 +273,7 @@ const LearningMode: React.FC = () => {
             </div>
             <button
               onClick={downloadCertificate}
-              className="flex items-center gap-2 bg-white text-indigo-700 font-semibold px-5 py-2.5 rounded-xl hover:bg-indigo-50 transition-colors shadow-md whitespace-nowrap shrink-0"
+              className="flex items-center gap-2 bg-white text-sky-700 font-semibold px-5 py-2.5 rounded-xl hover:bg-sky-50 transition-colors shadow-md whitespace-nowrap shrink-0"
             >
               <Download size={15} />
               Download Certificate
@@ -227,7 +282,7 @@ const LearningMode: React.FC = () => {
         )}
 
         {/* Footer note */}
-        <p className="text-center text-xs text-gray-400 mt-6">
+        <p className="text-center text-xs text-slate-400 dark:text-slate-600 mt-6">
           Progress is saved locally in your browser.
         </p>
       </div>

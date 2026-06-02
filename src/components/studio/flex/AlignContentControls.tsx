@@ -65,7 +65,7 @@ const AlignContentControls: React.FC<AlignContentControlsProps> = ({
 
   const buttonClass = (isActive: boolean) =>
     `p-2 rounded-lg border-2 ${
-      isActive ? "border-indigo-500 bg-indigo-100" : "border-gray-300 bg-white"
+      isActive ? "border-indigo-500 bg-indigo-100" : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
     }`;
 
   return (

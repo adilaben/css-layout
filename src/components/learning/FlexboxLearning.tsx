@@ -106,10 +106,10 @@ export const FlexboxLearning: React.FC = () => {
           <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
             Live Preview
           </h3>
-          <span className="text-xs text-gray-400">Click an item to edit its properties</span>
+          <span className="text-xs text-gray-600 dark:text-gray-400">Click an item to edit its properties</span>
         </div>
         <div
-          className="w-full rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50"
+          className="w-full rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/20"
           style={{
             display: "flex",
             flexDirection: config.flexDirection,
@@ -132,7 +132,7 @@ export const FlexboxLearning: React.FC = () => {
                 shadow cursor-pointer select-none transition-all duration-200
                 px-4 py-3 min-w-[48px] min-h-[48px] relative
                 ${selected === i
-                  ? "ring-4 ring-white ring-offset-2 ring-offset-indigo-200 scale-105 brightness-110"
+                  ? "ring-4 ring-white ring-offset-2 ring-offset-sky-200 dark:ring-offset-sky-900 scale-105 brightness-110"
                   : "hover:brightness-110 hover:scale-102"}
               `}
               style={{
@@ -144,7 +144,7 @@ export const FlexboxLearning: React.FC = () => {
             >
               {i + 1}
               {!isDefaultItem(items[i]) && (
-                <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white rounded-full border-2 border-indigo-400" />
+                <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white dark:bg-slate-950 rounded-full border-2 border-sky-400" />
               )}
             </div>
           ))}
@@ -157,7 +157,7 @@ export const FlexboxLearning: React.FC = () => {
 
           {/* Container controls */}
           <section aria-label="Container controls">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
+            <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">
               Container
             </h3>
             <div className="space-y-3">
@@ -184,33 +184,33 @@ export const FlexboxLearning: React.FC = () => {
               <ControlGroup label={`gap: ${config.gap}px`}>
                 <input type="range" min={0} max={40} value={config.gap}
                   onChange={(e) => setC("gap", parseInt(e.target.value))}
-                  className="w-full accent-indigo-600" />
+                  className="w-full accent-sky-500" />
               </ControlGroup>
               <ControlGroup label={`items: ${config.itemCount}`}>
                 <input type="range" min={1} max={6} value={config.itemCount}
                   onChange={(e) => { setC("itemCount", parseInt(e.target.value)); setSelected(null); }}
-                  className="w-full accent-indigo-600" />
+                  className="w-full accent-sky-500" />
               </ControlGroup>
             </div>
           </section>
 
           {/* Per-item controls */}
           <section aria-label="Item controls">
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
+            <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">
               Item Properties
             </h3>
 
             {activeItem ? (
-              <div className="border border-indigo-200 bg-indigo-50/60 rounded-xl p-4 space-y-3">
+              <div className="border border-sky-200 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/20 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`w-4 h-4 rounded ${ITEM_COLORS[selected! % ITEM_COLORS.length]}`} />
-                    <span className="text-sm font-semibold text-gray-800">Item {selected! + 1}</span>
+                    <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">Item {selected! + 1}</span>
                   </div>
                   {!isDefaultItem(activeItem) && (
                     <button
                       onClick={() => resetItem(selected!)}
-                      className="text-xs text-indigo-500 hover:text-indigo-700 font-medium"
+                      className="text-xs text-sky-500 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 font-medium"
                     >
                       Reset
                     </button>
@@ -227,7 +227,7 @@ export const FlexboxLearning: React.FC = () => {
                 <ControlGroup label={`order: ${activeItem.order}`}>
                   <input type="range" min={-3} max={3} value={activeItem.order}
                     onChange={(e) => setItemProp(selected!, "order", parseInt(e.target.value))}
-                    className="w-full accent-indigo-600" />
+                    className="w-full accent-sky-500" />
                 </ControlGroup>
 
                 <ControlGroup label="flex-grow">
@@ -245,8 +245,8 @@ export const FlexboxLearning: React.FC = () => {
                 </ControlGroup>
               </div>
             ) : (
-              <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center">
-                <p className="text-sm text-gray-400">
+              <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-6 text-center">
+                <p className="text-sm text-slate-400 dark:text-slate-500">
                   Click any item in the preview above<br />to edit its individual properties
                 </p>
               </div>
@@ -261,7 +261,7 @@ export const FlexboxLearning: React.FC = () => {
               CSS Output
             </h3>
             <button onClick={handleCopy}
-              className="text-xs px-3 py-1 rounded-md bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-colors">
+              className="text-xs px-3 py-1 rounded-md bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 hover:bg-sky-200 dark:hover:bg-sky-900/60 transition-colors">
               {copied ? "Copied!" : "Copy"}
             </button>
           </div>
@@ -269,7 +269,7 @@ export const FlexboxLearning: React.FC = () => {
             {cssOutput}
           </pre>
           {itemRules.length > 0 && (
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-600 dark:text-gray-400">
               ● White dot on an item = has custom properties
             </p>
           )}
@@ -284,7 +284,7 @@ export const FlexboxLearning: React.FC = () => {
 function ControlGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <span className="text-xs font-mono text-gray-500 mb-1 block">{label}</span>
+      <span className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-1 block">{label}</span>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
@@ -297,8 +297,8 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
       aria-pressed={active}
       className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all ${
         active
-          ? "bg-indigo-600 text-white shadow-sm"
-          : "bg-gray-100 text-gray-700 hover:bg-indigo-50 hover:text-indigo-700"
+          ? "bg-sky-500 text-white shadow-sm"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-950/20 hover:text-sky-700 dark:hover:text-sky-300"
       }`}
     >
       {label}

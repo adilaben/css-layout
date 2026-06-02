@@ -22,7 +22,7 @@ const SpreadControls: React.FC<SpreadControlsProps> = ({
   const getButtonStyles = (value: string) => {
     return justifyContent === value 
       ? "bg-gradient-to-r from-indigo-100 to-blue-100 border-indigo-500 shadow-sm" 
-      : "border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 bg-white";
+      : "border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 bg-white dark:bg-slate-800 dark:border-sky-900/50";
   };
 
   return (

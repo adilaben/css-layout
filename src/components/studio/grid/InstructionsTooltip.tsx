@@ -1,64 +1,39 @@
 import React from "react";
 
+const tips = [
+  { label: "Grid Size",    text: "Use Columns and Rows inputs to define your grid dimensions." },
+  { label: "Spacing",      text: "Adjust Gap and Padding for precise layout control." },
+  { label: "Create Zones", text: "Drag across cells to select an area, then release. Double-click for a single cell." },
+  { label: "Edit Zones",   text: 'Hover a zone and click the "×" button to remove it.' },
+  { label: "Reset",        text: '"Reset" clears all zones and returns to the default grid.' },
+  { label: "Export",       text: "Copy the generated CSS from the code output panel below." },
+];
+
 const InstructionsTooltip: React.FC = () => (
-  <div
-    className="absolute z-50 md:left-1/2 md:transform md:-translate-x-1/2 mt-3 w-80 
-               bg-gradient-to-br from-indigo-50 via-white to-purple-50 
-               text-gray-800 text-sm p-5 rounded-xl shadow-2xl border border-indigo-100 
-               hidden group-hover:flex flex-col gap-3 
-               transition-all duration-300 ease-in-out 
-               hover:shadow-[0_10px_20px_rgba(99,102,241,0.2)]"
-  >
-    <h2
-      className="text-xl font-bold text-indigo-700 
-                 bg-gradient-to-r from-indigo-600 to-purple-600 
-                 bg-clip-text text-transparent"
-    >
-      How to Use GridStudio
-    </h2>
-    <ul className="space-y-2 pl-0">
-      <li className="flex items-start gap-2">
-        <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-        <span>
-          <strong className="font-semibold text-indigo-600">Set Grid Size:</strong>{" "}
-          Use &ldquo;Columns&rdquo; and &ldquo;Rows&rdquo; inputs to define your grid.
-        </span>
-      </li>
-      <li className="flex items-start gap-2">
-        <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-        <span>
-          <strong className="font-semibold text-indigo-600">Adjust Spacing:</strong>{" "}
-          Modify &ldquo;Gap&rdquo; and &ldquo;Padding&rdquo; for perfect layout control.
-        </span>
-      </li>
-      <li className="flex items-start gap-2">
-        <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-        <span>
-          <strong className="font-semibold text-indigo-600">Create Zones:</strong>{" "}
-          Drag across cells to select an area, then release. Or double-click for a single cell.
-        </span>
-      </li>
-      <li className="flex items-start gap-2">
-        <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-        <span>
-          <strong className="font-semibold text-indigo-600">Edit Zones:</strong>{" "}
-          Click the &ldquo;X&rdquo; to remove any zone.
-        </span>
-      </li>
-      <li className="flex items-start gap-2">
-        <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-        <span>
-          <strong className="font-semibold text-indigo-600">Reset:</strong>{" "}
-          Hit &ldquo;Reset&rdquo; to start fresh.
-        </span>
-      </li>
-      <li className="flex items-start gap-2">
-        <span className="flex-shrink-0 w-2 h-2 mt-1.5 rounded-full bg-indigo-500" />
-        <span>
-          <strong className="font-semibold text-indigo-600">Generated Code:</strong>{" "}
-          Copy your grid code from the output below.
-        </span>
-      </li>
+  <div className="
+    absolute z-50 right-0 mt-2 w-72
+    bg-white dark:bg-slate-900
+    border border-slate-200 dark:border-slate-700
+    rounded-xl shadow-xl shadow-slate-200/50 dark:shadow-black/40
+    hidden group-hover:flex flex-col
+    transition-all duration-200
+  ">
+    {/* Header */}
+    <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+      <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">How to Use Grid Studio</h3>
+      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Quick reference guide</p>
+    </div>
+
+    {/* Tips */}
+    <ul className="p-3 space-y-2">
+      {tips.map(({ label, text }) => (
+        <li key={label} className="flex items-start gap-2.5">
+          <span className="flex-shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">
+            {label}
+          </span>
+          <span className="text-xs text-slate-600 dark:text-slate-400 leading-snug">{text}</span>
+        </li>
+      ))}
     </ul>
   </div>
 );

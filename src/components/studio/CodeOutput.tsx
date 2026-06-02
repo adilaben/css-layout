@@ -106,15 +106,15 @@ const CodeOutput: React.FC<CodeOutputProps> = ({
   }, [codeObj, outputFormat]);
 
   return (
-    <div className="rounded-xl shadow-lg p-4 sm:p-6 bg-white text-gray-800">
+    <div className="rounded-xl shadow-lg p-4 sm:p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 transition-colors">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
           <h3 className="text-lg font-semibold flex items-center gap-2">
-            <Code2 className="text-purple-600" size={20} />
+            <Code2 className="text-sky-500" size={20} />
             Generated Code
           </h3>
-          <p className="text-sm mt-1 text-gray-500">
+          <p className="text-sm mt-1 text-slate-500 dark:text-slate-400">
             Copy, preview, or download the generated code
           </p>
         </div>
@@ -128,8 +128,8 @@ const CodeOutput: React.FC<CodeOutputProps> = ({
               aria-pressed={outputFormat === format}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-all ${
                 outputFormat === format
-                  ? "bg-purple-500 text-white shadow-sm"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  ? "bg-sky-500 text-white shadow-sm"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
               }`}
             >
               {formatIcon[format]}
@@ -141,11 +141,11 @@ const CodeOutput: React.FC<CodeOutputProps> = ({
 
       {/* Action bar */}
       {hasCode && codeObj && (
-        <div className="flex gap-2 mb-4 pb-3 border-b border-gray-200 flex-wrap">
+        <div className="flex gap-2 mb-4 pb-3 border-b border-slate-200 dark:border-slate-700 flex-wrap">
           <button
             onClick={copyAll}
             aria-label="Copy all generated code"
-            className="px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 transition-colors bg-gray-100 hover:bg-gray-200 text-gray-700"
+            className="px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 transition-colors bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
           >
             {copyAllDone ? <Check size={14} className="text-green-600" /> : <Copy size={14} />}
             <span>{copyAllDone ? "Copied!" : "Copy All"}</span>
@@ -163,7 +163,7 @@ const CodeOutput: React.FC<CodeOutputProps> = ({
           <button
             onClick={shareCode}
             aria-label="Share generated code"
-            className="px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 transition-colors bg-gray-100 hover:bg-gray-200 text-gray-700"
+            className="px-3 py-1.5 rounded-md text-sm flex items-center gap-1.5 transition-colors bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
           >
             <Share size={14} />
             <span className="hidden sm:inline">Share</span>
@@ -232,7 +232,7 @@ const CodeOutput: React.FC<CodeOutputProps> = ({
           )}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-16 rounded-lg border-2 border-dashed border-gray-300 text-gray-500">
+        <div className="flex flex-col items-center justify-center py-16 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500">
           <Code2 size={32} className="opacity-40 mb-3" />
           <p className="text-lg font-medium">No code generated yet</p>
           <p className="mt-1 text-sm opacity-70 text-center max-w-sm">

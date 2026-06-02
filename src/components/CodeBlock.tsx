@@ -102,8 +102,8 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
       ? "bg-white text-gray-800" 
       : "bg-gray-900 text-white",
     button: isLightMode 
-      ? "text-gray-600 hover:text-gray-800 hover:bg-gray-200" 
-      : "text-gray-400 hover:text-white hover:bg-gray-700",
+      ? "text-gray-600 dark:text-gray-400 hover:text-gray-800 hover:bg-gray-200" 
+      : "text-gray-600 dark:text-gray-400 hover:text-white hover:bg-gray-700",
     copyButton: isLightMode 
       ? "text-gray-800 bg-gray-200 hover:bg-gray-300" 
       : "text-white bg-gray-700 hover:bg-gray-600",

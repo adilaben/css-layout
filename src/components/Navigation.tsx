@@ -3,188 +3,134 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layout, Code, Menu, X, BookOpen } from "lucide-react";
+import { BookOpen, Code, Menu, X, Sun, Moon, Layers } from "lucide-react";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 const Navigation = () => {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { theme, toggle } = useTheme();
 
-  // Track scroll position to change navbar appearance
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const handler = () => setScrolled(window.scrollY > 8);
+    handler();
+    window.addEventListener("scroll", handler, { passive: true });
+    return () => window.removeEventListener("scroll", handler);
   }, []);
 
-  // Initialize scrolled state on component mount based on current scroll position
-  useEffect(() => {
-    setScrolled(window.scrollY > 20);
-  }, []);
+  const navLink = (href: string, icon: React.ReactNode, label: string) => {
+    const active = pathname === href;
+    return (
+      <Link
+        href={href}
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+          active
+            ? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
+            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+        }`}
+      >
+        {icon}
+        {label}
+      </Link>
+    );
+  };
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${
         scrolled
-          ? "bg-white text-gray-800 shadow-md py-2"
-          : `bg-gradient-to-r ${
-              pathname === "/learning"
-                ? "from-indigo-600 to-indigo-500"
-                : pathname === "/studio"
-                ? "from-purple-700 to-purple-600"
-                : "from-indigo-600 to-purple-600"
-            } text-white py-4`
+          ? "bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-sm shadow-slate-200/50 dark:shadow-slate-900/50 border-b border-slate-200 dark:border-slate-800"
+          : "bg-white/70 dark:bg-slate-950/70 backdrop-blur-sm border-b border-slate-200/50 dark:border-slate-800/50"
       }`}
     >
-      <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className={`text-2xl font-bold flex items-center gap-2 transition-colors ${
-              scrolled ? "text-indigo-600" : "text-white"
-            }`}
-          >
-            <div
-              className={`p-1.5 rounded-lg transition-colors ${
-                scrolled ? "bg-indigo-100" : "bg-white/20"
-              }`}
-            >
-              <Layout className="w-6 h-6" />
-            </div>
-            <span>CSS Master</span>
-          </Link>
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 group" aria-label="CSS Master home">
+          <div className="w-7 h-7 rounded-lg bg-sky-500 flex items-center justify-center shadow-sm group-hover:bg-sky-600 transition-colors">
+            <Layers className="w-4 h-4 text-white" strokeWidth={2.5} />
+          </div>
+          <span className="font-bold text-slate-900 dark:text-white tracking-tight">
+            CSS<span className="text-sky-500"> Master</span>
+          </span>
+        </Link>
 
-          {/* Mobile Menu Button */}
+        {/* Desktop nav */}
+        <div className="hidden md:flex items-center gap-1">
+          {navLink("/learning", <BookOpen size={15} />, "Learn")}
+          {navLink("/studio",   <Code size={15} />,     "Studio")}
+
+          {/* Dark mode toggle */}
           <button
-            className={`md:hidden p-2 rounded-lg transition-colors ${
-              scrolled
-                ? "text-gray-600 hover:bg-gray-100"
-                : "text-white hover:bg-white/10"
-            }`}
+            onClick={toggle}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            className="ml-2 p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+        </div>
+
+        {/* Mobile controls */}
+        <div className="md:hidden flex items-center gap-1">
+          <button
+            onClick={toggle}
+            aria-label="Toggle theme"
+            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <button
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
+            className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
+        </div>
+      </nav>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
+      {/* Mobile dropdown */}
+      {isOpen && (
+        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 animate-fadeIn">
+          <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
             <Link
               href="/learning"
-              className={`px-4 py-2 rounded-lg flex items-center gap-2 transition-all ${
+              onClick={() => setIsOpen(false)}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
                 pathname === "/learning"
-                  ? scrolled
-                    ? "bg-indigo-100 text-indigo-700 font-medium"
-                    : "bg-white/20 text-white font-medium"
-                  : scrolled
-                  ? "text-gray-700 hover:bg-gray-100"
-                  : "text-white hover:bg-white/20"
+                  ? "bg-sky-50 dark:bg-sky-950/30 text-sky-600 dark:text-sky-400"
+                  : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
               }`}
             >
-              <BookOpen className="w-5 h-5" />
-              <span>Learning Mode</span>
+              <div className={`p-1.5 rounded-lg ${pathname === "/learning" ? "bg-sky-100 dark:bg-sky-900/50" : "bg-slate-100 dark:bg-slate-800"}`}>
+                <BookOpen size={16} className={pathname === "/learning" ? "text-sky-600 dark:text-sky-400" : "text-slate-500 dark:text-slate-400"} />
+              </div>
+              <div>
+                <p className="font-medium text-sm">Learning Mode</p>
+                <p className="text-xs text-slate-500 dark:text-slate-500">Guides, sandbox & challenges</p>
+              </div>
             </Link>
 
             <Link
               href="/studio"
-              className={`px-4 py-2 rounded-lg flex items-center gap-2 transition-all ${
+              onClick={() => setIsOpen(false)}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
                 pathname === "/studio"
-                  ? scrolled
-                    ? "bg-indigo-100 text-indigo-700 font-medium"
-                    : "bg-white/20 text-white font-medium"
-                  : scrolled
-                  ? "text-gray-700 hover:bg-gray-100"
-                  : "text-white hover:bg-white/20"
+                  ? "bg-sky-50 dark:bg-sky-950/30 text-sky-600 dark:text-sky-400"
+                  : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
               }`}
             >
-              <Code className="w-5 h-5" />
-              <span>Layout Studio</span>
+              <div className={`p-1.5 rounded-lg ${pathname === "/studio" ? "bg-sky-100 dark:bg-sky-900/50" : "bg-slate-100 dark:bg-slate-800"}`}>
+                <Code size={16} className={pathname === "/studio" ? "text-sky-600 dark:text-sky-400" : "text-slate-500 dark:text-slate-400"} />
+              </div>
+              <div>
+                <p className="font-medium text-sm">Layout Studio</p>
+                <p className="text-xs text-slate-500 dark:text-slate-500">Build layouts, export code</p>
+              </div>
             </Link>
           </div>
         </div>
-
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden mt-4 p-4 rounded-xl bg-white shadow-lg border border-gray-100 text-gray-800 animate-fadeIn">
-            <div className="flex flex-col gap-1">
-              <Link
-                href="/learning"
-                className={`p-3 rounded-lg flex items-center gap-3 transition-colors ${
-                  pathname === "/learning"
-                    ? "bg-indigo-100 text-indigo-700 font-medium"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
-                onClick={() => setIsOpen(false)}
-              >
-                <div className="p-2 bg-indigo-100 rounded-lg">
-                  <BookOpen className="w-5 h-5 text-indigo-600" />
-                </div>
-                <div>
-                  <span className="font-medium">Learning Mode</span>
-                  <p className="text-sm text-gray-500">
-                    Test your CSS layout knowledge
-                  </p>
-                </div>
-              </Link>
-
-              <Link
-                href="/studio"
-                className={`p-3 rounded-lg flex items-center gap-3 transition-colors ${
-                  pathname === "/studio"
-                    ? "bg-indigo-100 text-indigo-700 font-medium"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
-                onClick={() => setIsOpen(false)}
-              >
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Code className="w-5 h-5 text-purple-600" />
-                </div>
-                <div>
-                  <span className="font-medium">Layout Studio</span>
-                  <p className="text-sm text-gray-500">
-                    Generate layout code by dragging items
-                  </p>
-                </div>
-              </Link>
-            </div>
-
-            {/* <div className="mt-4 pt-4 border-t border-gray-200">
-              <p className="text-sm font-medium text-gray-500 mb-2">
-                Layout Types
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                <Link
-                  href="/learning/flexbox"
-                  className="p-2 flex flex-col items-center gap-1 rounded-lg text-center hover:bg-indigo-50 transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <StretchHorizontal className="w-5 h-5 text-indigo-500" />
-                  <span className="text-xs font-medium">Flexbox</span>
-                </Link>
-                <Link
-                  href="/learning/grid"
-                  className="p-2 flex flex-col items-center gap-1 rounded-lg text-center hover:bg-indigo-50 transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <Grid className="w-5 h-5 text-indigo-500" />
-                  <span className="text-xs font-medium">Grid</span>
-                </Link>
-                <Link
-                  href="/learning/position"
-                  className="p-2 flex flex-col items-center gap-1 rounded-lg text-center hover:bg-indigo-50 transition-colors"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <Move className="w-5 h-5 text-indigo-500" />
-                  <span className="text-xs font-medium">Position</span>
-                </Link>
-              </div>
-            </div> */}
-          </div>
-        )}
-      </nav>
+      )}
     </header>
   );
 };

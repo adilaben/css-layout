@@ -25,7 +25,7 @@ const DirectionControls: React.FC<DirectionControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             flexDirection === "row"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Side by Side"
         >
@@ -40,7 +40,7 @@ const DirectionControls: React.FC<DirectionControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             flexDirection === "row-reverse"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Side by Side (Reversed)"
         >
@@ -55,7 +55,7 @@ const DirectionControls: React.FC<DirectionControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             flexDirection === "column"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Stacked"
         >
@@ -70,7 +70,7 @@ const DirectionControls: React.FC<DirectionControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             flexDirection === "column-reverse"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Stacked (Reversed)"
         >

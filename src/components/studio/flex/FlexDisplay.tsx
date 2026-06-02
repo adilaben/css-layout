@@ -32,7 +32,7 @@ const FlexDisplay: React.FC<FlexDisplayProps> = memo(({
     gap: `${gap}px`,
     padding: `${padding}px`,
     minHeight: "clamp(200px, 35vh, 450px)",
-    backgroundColor: "#f8fafc",
+    backgroundColor: "var(--canvas)",
   };
 
   const isRootSelected = selectedContainerId === null;
@@ -52,10 +52,10 @@ const FlexDisplay: React.FC<FlexDisplayProps> = memo(({
         }}
         tabIndex={0}
         className={[
-          "relative rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
+          "relative rounded-xl transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
           isRootSelected
-            ? "ring-2 ring-indigo-500 bg-indigo-50"
-            : "border-2 border-dashed border-indigo-400",
+            ? "ring-2 ring-sky-500 bg-sky-50 dark:bg-sky-950/20"
+            : "border-2 border-dashed border-sky-300 dark:border-sky-700",
         ].join(" ")}
       >
         {items.map((item) => {
@@ -83,7 +83,7 @@ const FlexDisplay: React.FC<FlexDisplayProps> = memo(({
           <div
             role="status"
             aria-live="polite"
-            className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm"
+            className="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm"
           >
             Add items using the controls above to start building
           </div>

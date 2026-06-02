@@ -3,6 +3,7 @@ import "./globals.css";
 import Navigation from "../components/Navigation";
 import Footer from "@/components/Footer";
 import ReduxProvider from "@/components/providers/ReduxProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 export const metadata: Metadata = {
   title: "CSS Master",
@@ -14,24 +15,40 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#4f46e5", // Indigo 600
-}
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#0284c7" },
+    { media: "(prefers-color-scheme: dark)",  color: "#020617" },
+  ],
+};
+
+// Inline script runs before React to set dark class — prevents flash of unstyled content
+const themeScript = `
+(function(){
+  var t=localStorage.getItem('cssmaster-theme');
+  var d=window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if(t==='dark'||(!t&&d)){document.documentElement.classList.add('dark');}
+})();
+`;
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className="antialiased text-gray-800 bg-gray-50">
-        <div className="min-h-screen flex flex-col">
-          <Navigation />
-          <main className="flex-grow pt-16">
-            <ReduxProvider>{children}</ReduxProvider>
-          </main>
-          <Footer />
-        </div>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+      {/* eslint-disable-next-line @next/next/no-before-interactive-script-component */}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="antialiased" suppressHydrationWarning>
+        <ThemeProvider>
+          <div className="min-h-screen flex flex-col">
+            <Navigation />
+            <main className="flex-grow pt-14">
+              <ReduxProvider>{children}</ReduxProvider>
+            </main>
+            <Footer />
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );

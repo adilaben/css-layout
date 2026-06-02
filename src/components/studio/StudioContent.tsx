@@ -10,7 +10,7 @@ const StudioContent: React.FC<StudioContentProps> = ({
   outputFormat,
   onCodeGenerate,
 }) => (
-  <div className="bg-white rounded-xl shadow-lg p-8">
+  <div className="bg-white dark:bg-slate-900 rounded-xl shadow-lg p-8">
     {selectedLayout === "flex" && (
       <FlexStudio outputFormat={outputFormat} onCodeGenerate={onCodeGenerate} />
     )}

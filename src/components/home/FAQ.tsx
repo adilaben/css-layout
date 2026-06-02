@@ -3,194 +3,116 @@
 import { ChevronDown, ChevronUp, MessageCircle } from "lucide-react";
 import { useState } from "react";
 
-// Define types for FAQ items and categories
-interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-}
+interface FaqItem { id: string; question: string; answer: string; }
+interface FaqCategory { key: string; label: string; }
 
-interface FaqCategory {
-  key: string;
-  label: string;
-  colorClass: string;
-}
-
-// FAQ Data
 const faqData: Record<string, FaqItem[]> = {
   general: [
-    {
-      id: "faq1",
-      question: "What is CSS Master and how does it work?",
-      answer:
-        "CSS Master is a free interactive platform designed to help you learn and master CSS layouts through fun challenges and a visual studio. You can choose between Learning Mode to test your skills with interactive exercises or Layout Studio to visually design and instantly generate code.",
-    },
-    {
-      id: "faq2",
-      question: "Is CSS Master suitable for beginners?",
-      answer:
-        "Absolutely! CSS Master is designed for users of all skill levels. Beginners can start with fundamental concepts and progress at their own pace, while advanced users can challenge themselves with complex layouts and designs.",
-    },
-    {
-      id: "faq3",
-      question: "Do I need to create an account to use CSS Master?",
-      answer:
-        "No account is needed! CSS Master is completely free to use with no login required. Simply visit the website and start learning or designing immediately.",
-    },
-    {
-      id: "faq4",
-      question: "Which browsers are supported?",
-      answer:
-        "CSS Master works best in modern browsers like Chrome, Firefox, Safari, and Edge. For the optimal experience, we recommend using the latest version of your preferred browser.",
-    },
+    { id: "faq1", question: "What is CSS Master and how does it work?", answer: "CSS Master is a free interactive platform to learn and master CSS layouts through a guided reading experience, hands-on sandbox, visual challenges, and a drag-and-drop Layout Studio. No account required." },
+    { id: "faq2", question: "Is CSS Master suitable for beginners?", answer: "Absolutely. Start with the Learn tab to read every property explained with live demos, then practice in the Sandbox, then test yourself with the challenges. Beginners and experienced developers both benefit." },
+    { id: "faq3", question: "Do I need to create an account?", answer: "No account is needed. CSS Master is completely free with no login required. Your challenge progress is saved automatically in your browser's localStorage." },
+    { id: "faq4", question: "Which browsers are supported?", answer: "CSS Master works best in modern browsers — Chrome, Firefox, Safari, and Edge. We recommend using the latest version for the best experience." },
   ],
   learning: [
-    {
-      id: "learning1",
-      question: "What can I learn in Learning Mode?",
-      answer:
-        "Learning Mode offers interactive challenges for mastering CSS layout concepts including Flexbox and Grid. Each concept features multiple difficulty levels with practical exercises that test your understanding through fun, game-like quizzes.",
-    },
-    {
-      id: "learning2",
-      question: "How do the challenges work?",
-      answer:
-        "Each challenge presents you with a layout goal and asks you to choose or write the correct CSS properties to achieve it. You'll get immediate feedback on your answers, and can see the visual result of your code in real-time. Challenges progress from basic concepts to more complex layouts.",
-    },
-    {
-      id: "learning3",
-      question: "Can I track my progress in Learning Mode?",
-      answer:
-        "Yes! You can see your progress within each concept area, including which challenges you've completed and your scores. The app uses local storage to remember your progress between sessions, so you can pick up where you left off even without an account.",
-    },
+    { id: "learning1", question: "What does the Learn tab cover?", answer: "The Learn tab is a comprehensive visual reference: 12 Flexbox sections and 12 CSS Grid sections. Each property is explained with text, an interactive live demo where you click values to see them applied, static value comparison cards, and a copy-ready code example." },
+    { id: "learning2", question: "How do the challenges work?", answer: "Each challenge presents a CSS layout visually and asks you to pick the correct property value. You get instant feedback, a streak counter, and a full explanation after answering. 30 challenges across Beginner, Intermediate, and Advanced levels." },
+    { id: "learning3", question: "Can I track my progress?", answer: "Yes. Progress is saved to localStorage automatically. The level select screen shows your best score and attempt count for each level. Complete all 6 levels to unlock a downloadable certificate — no account required." },
   ],
   studio: [
-    {
-      id: "studio1",
-      question: "What is Layout Studio mode?",
-      answer:
-        "Layout Studio is a visual design environment that lets you create layouts by dragging and arranging elements on a canvas. As you design, the app generates clean, optimized code in real-time that you can copy and use in your projects.",
-    },
-    {
-      id: "studio2",
-      question: "What code formats can I export?",
-      answer:
-        "Layout Studio generates code in multiple formats to fit your project needs: Tailwind CSS, native CSS, as well as HTML and JSX. Simply select your preferred format from the export options and copy the generated code to your clipboard.",
-    },
-    {
-      id: "studio3",
-      question: "Can I save my designs in Layout Studio?",
-      answer:
-        "Currently, designs in Layout Studio are temporary and not saved between sessions. We recommend exporting your code before closing the browser. We're planning to add local storage functionality in the future to allow saving designs without requiring an account.",
-    },
-    {
-      id: "studio4",
-      question: "Is the generated code production-ready?",
-      answer:
-        "Yes! We generate clean, optimized code that follows best practices. The code is minified by default for production use, but you can also view an expanded, commented version to better understand how it works. All generated code is fully responsive and cross-browser compatible.",
-    },
+    { id: "studio1", question: "What is Layout Studio?", answer: "Layout Studio is a visual design canvas. Drag and arrange items, adjust flex or grid properties, and watch production-ready code generate in real time. Export to Tailwind CSS, native CSS, or JSX." },
+    { id: "studio2", question: "What code formats can I export?", answer: "Tailwind CSS, native CSS with a <style> block, and HTML/JSX. Select the format from the format buttons and copy individual snippets or all code at once." },
+    { id: "studio3", question: "Can I save my designs?", answer: "Designs are currently not persisted between sessions. Export your code before closing. Local persistence (redux-persist) is on the roadmap." },
+    { id: "studio4", question: "Is the generated code production-ready?", answer: "Yes. The generator outputs clean, idiomatic code — real Tailwind utility classes or readable CSS properties. No inline hacks or placeholder values." },
   ],
 };
 
-// FAQ Categories
 const faqCategories: FaqCategory[] = [
-  { key: "general", label: "General", colorClass: "text-indigo-600" },
-  { key: "learning", label: "Learning Mode", colorClass: "text-purple-600" },
-  { key: "studio", label: "Layout Studio", colorClass: "text-blue-600" },
+  { key: "general",  label: "General"       },
+  { key: "learning", label: "Learning Mode"  },
+  { key: "studio",   label: "Layout Studio"  },
 ];
 
 const FAQ: React.FC = () => {
-  const [activeFaqTab, setActiveFaqTab] = useState<string>("general");
-  const [openFaq, setOpenFaq] = useState<string | null>(null);
-
-  const toggleFaq = (faqId: string) => {
-    setOpenFaq((prev) => (prev === faqId ? null : faqId));
-  };
+  const [activeTab, setActiveTab] = useState("general");
+  const [open, setOpen]           = useState<string | null>(null);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Section Header */}
-      <div className="text-center mb-12">
-        <p className="text-sm font-medium text-indigo-600 uppercase tracking-wider">
-          Got Questions?
-        </p>
-        <h2 className="text-3xl md:text-4xl font-bold mt-2">
-          Frequently Asked Questions
-        </h2>
-        <div className="h-1 w-24 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mx-auto mt-4"></div>
-        <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
-          Find answers to common questions about CSS Master
-        </p>
-      </div>
+    <section className="bg-slate-50 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
 
-      {/* FAQ Categories */}
-      <div className="max-w-3xl mx-auto mb-10">
-        <div className="flex justify-center">
-          <div className="inline-flex p-1 bg-gray-100 rounded-lg">
-            {faqCategories.map(({ key, label, colorClass }) => (
+        {/* Header */}
+        <div className="text-center mb-12">
+          <p className="text-xs font-semibold text-sky-600 dark:text-sky-400 uppercase tracking-widest mb-2">Got Questions?</p>
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
+            Frequently Asked Questions
+          </h2>
+          <div className="h-1 w-16 bg-sky-500 rounded-full mx-auto mt-4" />
+          <p className="mt-4 text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+            Find answers to common questions about CSS Master.
+          </p>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex justify-center mb-10">
+          <div className="inline-flex p-1 bg-slate-200 dark:bg-slate-800 rounded-xl">
+            {faqCategories.map(({ key, label }) => (
               <button
                 key={key}
-                className={`px-6 py-2 font-medium transition-all ${
-                  activeFaqTab === key
-                    ? `bg-white shadow-sm rounded-md ${colorClass}`
-                    : "text-gray-500 hover:text-gray-700"
+                onClick={() => { setActiveTab(key); setOpen(null); }}
+                className={`px-5 py-2 text-sm font-medium rounded-lg transition-all ${
+                  activeTab === key
+                    ? "bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 shadow-sm"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                 }`}
-                onClick={() => setActiveFaqTab(key)}
               >
                 {label}
               </button>
             ))}
           </div>
         </div>
-      </div>
 
-      {/* FAQ Accordion */}
-      <div className="max-w-3xl mx-auto space-y-4">
-        {faqData[activeFaqTab].map(({ id, question, answer }) => (
-          <div
-            key={id}
-            className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
-          >
-            <button
-              className="w-full px-6 py-4 text-left flex justify-between items-center focus:outline-none"
-              onClick={() => toggleFaq(id)}
+        {/* Accordion */}
+        <div className="max-w-3xl mx-auto space-y-2">
+          {faqData[activeTab].map(({ id, question, answer }) => (
+            <div
+              key={id}
+              className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"
             >
-              <h3 className="text-lg font-medium text-gray-900">{question}</h3>
-              {openFaq === id ? (
-                <ChevronUp className="w-5 h-5 text-gray-500" />
-              ) : (
-                <ChevronDown className="w-5 h-5 text-gray-500" />
+              <button
+                className="w-full px-5 py-4 text-left flex justify-between items-center gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                onClick={() => setOpen(open === id ? null : id)}
+              >
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{question}</span>
+                {open === id
+                  ? <ChevronUp size={16} className="flex-shrink-0 text-sky-500" />
+                  : <ChevronDown size={16} className="flex-shrink-0 text-slate-400 dark:text-slate-500" />
+                }
+              </button>
+              {open === id && (
+                <div className="px-5 pb-5 border-t border-slate-100 dark:border-slate-800">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed pt-3">{answer}</p>
+                </div>
               )}
-            </button>
-            {openFaq === id && (
-              <div className="px-6 pb-4">
-                <p className="text-gray-600">{answer}</p>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+            </div>
+          ))}
+        </div>
 
-      {/* Help Center CTA */}
-      <div className="mt-12 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-6 max-w-3xl mx-auto">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
-            <h3 className="text-xl font-bold text-gray-900">
-              Still have questions?
-            </h3>
-            <p className="text-gray-600 mt-2">
-              We&apos;re happy to help with any other questions you might have.
-            </p>
-          </div>
-          <div>
-            <button className="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-sm inline-flex items-center">
-              <MessageCircle className="w-5 h-5 mr-2" />
+        {/* Help CTA */}
+        <div className="mt-12 max-w-3xl mx-auto bg-sky-50 dark:bg-sky-950/20 border border-sky-100 dark:border-sky-900/50 rounded-2xl p-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-5">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Still have questions?</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">We&apos;re happy to help with anything else.</p>
+            </div>
+            <button className="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-xl transition-colors shadow-sm">
+              <MessageCircle size={16} />
               Contact Support
             </button>
           </div>
         </div>
+
       </div>
-    </div>
+    </section>
   );
 };
 

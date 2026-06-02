@@ -26,7 +26,7 @@ const AlignControls: React.FC<AlignControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             alignItems === "flex-start"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Top/Left"
         >
@@ -51,7 +51,7 @@ const AlignControls: React.FC<AlignControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             alignItems === "center"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Middle"
         >
@@ -76,7 +76,7 @@ const AlignControls: React.FC<AlignControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             alignItems === "flex-end"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Bottom/Right"
         >
@@ -114,7 +114,7 @@ const AlignControls: React.FC<AlignControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             alignItems === "stretch"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Full Height/Width"
         >
@@ -151,7 +151,7 @@ const AlignControls: React.FC<AlignControlsProps> = ({
           className={`p-2 rounded-lg border-2 ${
             alignItems === "baseline"
               ? "border-indigo-500 bg-indigo-100"
-              : "border-gray-300 bg-white"
+              : "border-gray-300 bg-white dark:bg-slate-800 dark:border-sky-900/50"
           }`}
           title="Text Baseline"
         >

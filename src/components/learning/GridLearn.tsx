@@ -5,7 +5,7 @@ import React, { useState } from "react";
 // ─── Shared micro-components ───────────────────────────────────────────────────
 
 const Badge = ({ label }: { label: string }) => (
-  <span className="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700">
+  <span className="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">
     {label}
   </span>
 );
@@ -28,11 +28,11 @@ const Box = ({ n, label, className = "", style = {} }: { n: number; label?: stri
 );
 
 const ValCard = ({ value, desc, children }: { value: string; desc: string; children: React.ReactNode }) => (
-  <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden flex flex-col">
+  <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-sky-900/50 rounded-xl shadow-sm overflow-hidden flex flex-col">
     <div className="p-2 flex-1">{children}</div>
     <div className="px-2.5 pb-2.5">
-      <code className="text-[11px] text-purple-700 font-mono font-bold leading-none">{value}</code>
-      <p className="text-[11px] text-gray-400 mt-0.5 leading-snug">{desc}</p>
+      <code className="text-[11px] text-violet-700 dark:text-violet-300 font-mono font-bold leading-none">{value}</code>
+      <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5 leading-snug">{desc}</p>
     </div>
   </div>
 );
@@ -45,7 +45,7 @@ const Sec = ({ id, badge, title, desc, children }: {
     <div>
       <Badge label={badge} />
       <h2 className="text-lg font-bold text-gray-900 mt-2 mb-1">{title}</h2>
-      <div className="text-sm text-gray-600 leading-relaxed">{desc}</div>
+      <div className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{desc}</div>
     </div>
     {children}
   </section>
@@ -54,7 +54,7 @@ const Sec = ({ id, badge, title, desc, children }: {
 // Mini grid demo container
 const GridDemo = ({ style, count = 6, children }: { style: React.CSSProperties; count?: number; children?: React.ReactNode }) => (
   <div
-    className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+    className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
     style={{ display: "grid", padding: 5, gap: 4, ...style }}
   >
     {children ?? Array.from({ length: count }, (_, i) => <Box key={i} n={i + 1} />)}
@@ -79,7 +79,7 @@ function InteractiveGridDemo<T extends string>({
 }) {
   const [active, setActive] = useState<T>(initial);
   return (
-    <div className="bg-purple-50 border border-purple-100 rounded-xl p-4 space-y-3">
+    <div className="bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/50 rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap gap-2">
         {values.map((v) => (
           <button
@@ -87,8 +87,8 @@ function InteractiveGridDemo<T extends string>({
             onClick={() => setActive(v)}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
               active === v
-                ? "bg-purple-600 text-white shadow-sm"
-                : "bg-white border border-gray-200 text-gray-600 hover:border-purple-300"
+                ? "bg-violet-600 text-white shadow-sm"
+                : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-violet-300 dark:hover:border-violet-600"
             }`}
           >
             {v}
@@ -96,14 +96,14 @@ function InteractiveGridDemo<T extends string>({
         ))}
       </div>
       <div
-        className="w-full rounded-xl border-2 border-purple-200 bg-white transition-all duration-300"
+        className="w-full rounded-xl border-2 border-violet-200 dark:border-violet-700 bg-white dark:bg-slate-900 transition-all duration-300"
         style={{ display: "grid", padding: 8, gap: 6, minHeight: 80, ...render(active) }}
       >
         {children ? children(active) : Array.from({ length: count }, (_, i) => <Box key={i} n={i + 1} />)}
       </div>
       <p className="text-xs font-mono text-gray-500">
-        <span className="text-gray-400">/* live: */</span>{" "}
-        <span className="text-purple-600 font-bold">{cssLine(active)}</span>
+        <span className="text-gray-600 dark:text-gray-400">/* live: */</span>{" "}
+        <span className="text-violet-600 dark:text-violet-400 font-bold">{cssLine(active)}</span>
       </p>
     </div>
   );
@@ -136,7 +136,7 @@ export const GridLearn: React.FC = () => (
         <a
           key={id}
           href={`#grid-${id}`}
-          className="px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 text-xs font-medium hover:bg-purple-100 transition-colors"
+          className="px-3 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 text-xs font-medium hover:bg-violet-100 dark:hover:bg-violet-900/40 transition-colors"
         >
           {label}
         </a>
@@ -151,22 +151,22 @@ export const GridLearn: React.FC = () => (
         Grid is perfect for full-page layouts, card grids, dashboards, and any design that needs precise row <em>and</em> column control.
       </>
     }>
-      <div className="bg-purple-50 border border-purple-100 rounded-xl p-5">
+      <div className="bg-purple-50 dark:bg-sky-950/20 border border-purple-100 dark:border-violet-700 rounded-xl p-5">
         <p className="text-xs font-bold text-purple-700 uppercase tracking-wide mb-4">Grid vs Flexbox</p>
         <div className="grid sm:grid-cols-2 gap-4">
-          <div className="bg-white rounded-lg border border-purple-100 p-3">
+          <div className="bg-white dark:bg-slate-800 rounded-lg border border-purple-100 dark:border-violet-700 p-3">
             <p className="text-xs font-bold text-indigo-600 mb-2">Flexbox — 1 dimension</p>
             <div className="flex gap-2 items-center">
               {[1, 2, 3].map((n) => <Box key={n} n={n} style={{ flexGrow: 1, height: 32 }} />)}
             </div>
-            <p className="text-[11px] text-gray-400 mt-2">Controls a single row or column</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-2">Controls a single row or column</p>
           </div>
-          <div className="bg-white rounded-lg border border-purple-100 p-3">
+          <div className="bg-white dark:bg-slate-800 rounded-lg border border-purple-100 dark:border-violet-700 p-3">
             <p className="text-xs font-bold text-purple-600 mb-2">CSS Grid — 2 dimensions</p>
             <div className="grid grid-cols-3 gap-2">
               {[1, 2, 3, 4, 5, 6].map((n) => <Box key={n} n={n} style={{ height: 28 }} />)}
             </div>
-            <p className="text-[11px] text-gray-400 mt-2">Controls rows AND columns at once</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-400 mt-2">Controls rows AND columns at once</p>
           </div>
         </div>
       </div>
@@ -328,7 +328,7 @@ export const GridLearn: React.FC = () => (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <ValCard value='"header header" "sidebar main" "footer footer"' desc="Classic holy-grail layout">
           <div
-            className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+            className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
             style={{
               display: "grid",
               gridTemplateAreas: '"header header" "sidebar main" "footer footer"',
@@ -345,7 +345,7 @@ export const GridLearn: React.FC = () => (
         </ValCard>
         <ValCard value='"nav nav" "hero hero" "a b"' desc="Full-width nav, hero, then two columns">
           <div
-            className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+            className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
             style={{
               display: "grid",
               gridTemplateAreas: '"nav nav" "hero hero" "a b"',
@@ -455,7 +455,7 @@ export const GridLearn: React.FC = () => (
         ] as const).map(({ v, d }) => (
           <ValCard key={v} value={`place-items: ${v}`} desc={d}>
             <div
-              className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+              className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
               style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gridAutoRows: "36px", placeItems: v, gap: 3, padding: 4 }}
             >
               {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -478,7 +478,7 @@ export const GridLearn: React.FC = () => (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <ValCard value="grid-auto-flow: row (default)" desc="Items placed in order — gaps remain">
           <div
-            className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+            className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
             style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gridAutoRows: "36px", gridAutoFlow: "row", gap: 4, padding: 5 }}
           >
             <div className="bg-purple-500 rounded flex items-center justify-center text-white font-bold text-[10px]" style={{ gridColumn: "span 2" }}>wide</div>
@@ -490,7 +490,7 @@ export const GridLearn: React.FC = () => (
         </ValCard>
         <ValCard value="grid-auto-flow: dense" desc="Small items backfill gaps — compact layout">
           <div
-            className="w-full rounded-lg border-2 border-dashed border-gray-200 bg-gray-50 overflow-hidden"
+            className="w-full rounded-lg border-2 border-dashed border-gray-200  dark:border-violet-700 bg-gray-50 dark:bg-slate-800 overflow-hidden"
             style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gridAutoRows: "36px", gridAutoFlow: "dense", gap: 4, padding: 5 }}
           >
             <div className="bg-purple-500 rounded flex items-center justify-center text-white font-bold text-[10px]" style={{ gridColumn: "span 2" }}>wide</div>
@@ -516,20 +516,20 @@ export const GridLearn: React.FC = () => (
         <code className="text-purple-600 text-xs bg-purple-50 px-1 rounded ml-1">grid-auto-rows</code> and <code className="text-purple-600 text-xs bg-purple-50 px-1 rounded">grid-auto-columns</code> let you control the size of those auto-generated tracks.
       </>
     }>
-      <div className="bg-purple-50 border border-purple-100 rounded-xl p-4">
-        <p className="text-xs font-bold text-purple-700 mb-3">Explicit vs Implicit Tracks</p>
+      <div className="bg-purple-50 dark:bg-sky-950/20 border border-purple-100 dark:border-violet-700 rounded-xl p-4">
+        <p className="text-xs font-bold text-violet-700 dark:text-violet-300 mb-3">Explicit vs Implicit Tracks</p>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <p className="text-xs text-gray-500 mb-2 font-medium">Only 2 rows defined — extra rows are implicit (auto-sized)</p>
             <div
-              className="rounded-lg border-2 border-dashed border-purple-200 bg-white overflow-hidden"
+              className="rounded-lg border-2 border-dashed border-purple-200 bg-white dark:bg-slate-900 overflow-hidden"
               style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gridTemplateRows: "40px 40px", gap: 4, padding: 5 }}
             >
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                 <div key={n} className={`${COLORS[(n - 1) % COLORS.length]} rounded flex items-center justify-center text-white font-bold ${n <= 6 ? "opacity-100" : "opacity-40"}`} style={{ fontSize: 10, minHeight: n > 6 ? 20 : 40 }}>{n}</div>
               ))}
             </div>
-            <p className="text-[10px] text-gray-400 mt-1">Items 7–9 create implicit rows (content height)</p>
+            <p className="text-[10px] text-gray-600 dark:text-gray-400 mt-1">Items 7–9 create implicit rows (content height)</p>
           </div>
           <div>
             <p className="text-xs text-gray-500 mb-2 font-medium">grid-auto-rows: 40px — implicit rows match explicit ones</p>

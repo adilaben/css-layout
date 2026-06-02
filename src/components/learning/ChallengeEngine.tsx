@@ -78,14 +78,14 @@ const CATEGORY_COLORS: Record<
   { bg: string; badgeClass: string; badgeText: string }
 > = {
   flexbox: {
-    bg: "from-indigo-50 to-purple-50",
-    badgeClass: "bg-indigo-600",
-    badgeText: "text-indigo-600",
+    bg: "from-sky-50 to-cyan-50 dark:from-sky-950/20 dark:to-cyan-950/20",
+    badgeClass: "bg-sky-500",
+    badgeText: "text-sky-600 dark:text-sky-400",
   },
   grid: {
-    bg: "from-purple-50 to-pink-50",
-    badgeClass: "bg-purple-600",
-    badgeText: "text-purple-600",
+    bg: "from-violet-50 to-purple-50 dark:from-violet-950/20 dark:to-purple-950/20",
+    badgeClass: "bg-violet-600",
+    badgeText: "text-violet-600 dark:text-violet-400",
   },
 };
 
@@ -158,7 +158,7 @@ function buildShareText(
 /** The live CSS preview for a challenge. */
 const ChallengePreview: React.FC<{ challenge: Challenge }> = ({ challenge }) => (
   <div
-    className="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 min-h-[120px]"
+    className="rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/50 min-h-[120px]"
     style={challenge.preview.containerStyle}
     aria-label="CSS layout preview"
   >
@@ -192,14 +192,14 @@ const AnswerOption: React.FC<{
   const isCorrect = index === correctIndex;
 
   const base =
-    "w-full text-left px-4 py-3 rounded-xl border-2 font-mono text-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ";
+    "w-full text-left px-4 py-3 rounded-xl border-2 font-mono text-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ";
   const stateClass = !answered
-    ? "border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50 cursor-pointer"
+    ? "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:border-sky-300 dark:hover:border-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/20 cursor-pointer"
     : isCorrect
-    ? "border-green-400 bg-green-50 text-green-800 cursor-default"
+    ? "border-green-400 bg-green-50 dark:bg-green-950/20 text-green-800 dark:text-green-300 cursor-default"
     : isSelected
-    ? "border-red-400 bg-red-50 text-red-800 cursor-default"
-    : "border-gray-200 bg-white text-gray-400 cursor-default";
+    ? "border-red-400 bg-red-50 dark:bg-red-950/20 text-red-800 dark:text-red-300 cursor-default"
+    : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-default";
 
   return (
     <button
@@ -287,7 +287,7 @@ const ShareButtons: React.FC<{
 
   return (
     <div className="w-full space-y-3">
-      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide text-center">
+      <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide text-center">
         Share your result
       </p>
       <div className="flex flex-wrap gap-2 justify-center">
@@ -338,7 +338,7 @@ const ShareButtons: React.FC<{
         {hasNativeShare && (
           <button
             onClick={nativeShare}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-sky-500 text-white text-sm font-medium hover:bg-sky-600 transition-colors"
           >
             <Share2 size={14} />
             <span>More apps</span>
@@ -364,8 +364,8 @@ const LevelSelectScreen: React.FC<{
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900">Choose Your Level</h2>
-        <p className="text-gray-500 mt-1 text-sm">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Choose Your Level</h2>
+        <p className="text-slate-500 dark:text-slate-400 mt-1 text-sm">
           Pick a difficulty to start. Your best scores are saved automatically.
         </p>
       </div>
@@ -383,7 +383,7 @@ const LevelSelectScreen: React.FC<{
           return (
             <div
               key={diff}
-              className={`relative rounded-2xl border-2 ${cfg.border} ${cfg.bg} p-5 flex flex-col gap-4 transition-all hover:shadow-md`}
+              className={`relative rounded-2xl border-2 ${cfg.border} ${cfg.bg} dark:bg-slate-900/30 p-5 flex flex-col gap-4 transition-all hover:shadow-md`}
             >
               {/* Header */}
               <div className="flex items-start justify-between">
@@ -403,7 +403,7 @@ const LevelSelectScreen: React.FC<{
                     onClick={() => onResetLevel(diff)}
                     aria-label={`Reset ${cfg.label} scores`}
                     title="Reset this level's score"
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                    className="p-1.5 rounded-lg text-gray-600 dark:text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -412,7 +412,7 @@ const LevelSelectScreen: React.FC<{
 
               {/* Score display */}
               {challenges.length === 0 ? (
-                <p className="text-xs text-gray-400 italic">No challenges yet</p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 italic">No challenges yet</p>
               ) : hasAttempted && record ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
@@ -427,7 +427,7 @@ const LevelSelectScreen: React.FC<{
                       style={{ width: `${bestPct}%` }}
                     />
                   </div>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
                     {record.attempts} attempt{record.attempts !== 1 ? "s" : ""}
                     {bestPct === 100 && (
                       <span className="ml-1 text-amber-600 font-medium">🏆 Perfect!</span>
@@ -435,7 +435,7 @@ const LevelSelectScreen: React.FC<{
                   </p>
                 </div>
               ) : (
-                <p className="text-xs text-gray-400 italic">Not attempted yet</p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 italic">Not attempted yet</p>
               )}
 
               {/* Start button */}
@@ -444,7 +444,7 @@ const LevelSelectScreen: React.FC<{
                 disabled={challenges.length === 0}
                 className={`mt-auto w-full py-2.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2 transition-all ${
                   challenges.length === 0
-                    ? "bg-gray-300 cursor-not-allowed"
+                    ? "bg-slate-300 dark:bg-slate-600 cursor-not-allowed"
                     : `${cfg.badge} hover:opacity-90 hover:-translate-y-0.5 shadow-sm`
                 }`}
               >
@@ -459,10 +459,10 @@ const LevelSelectScreen: React.FC<{
       {/* Overall progress pill */}
       <div className={`flex items-center justify-center gap-2`}>
         <div
-          className={`inline-flex items-center gap-2 text-sm px-4 py-2 rounded-full border border-gray-200 bg-white shadow-sm`}
+          className={`inline-flex items-center gap-2 text-sm px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm`}
         >
           <Award size={14} className={colors.badgeText} />
-          <span className="text-gray-600">
+          <span className="text-slate-600 dark:text-slate-400">
             {Object.values(progress.levels).filter(Boolean).length} of{" "}
             {DIFFICULTIES.filter((d) => getChallengesByLevel(category, d).length > 0).length} levels attempted
           </span>
@@ -519,7 +519,7 @@ const CompletionScreen: React.FC<{
         className={`w-20 h-20 rounded-full flex items-center justify-center shadow-lg ${
           isPerfect
             ? "bg-gradient-to-br from-yellow-400 to-amber-500"
-            : "bg-gradient-to-br from-indigo-500 to-purple-600"
+            : "bg-gradient-to-br from-sky-500 to-violet-600"
         }`}
       >
         {isPerfect ? (
@@ -542,17 +542,17 @@ const CompletionScreen: React.FC<{
       </div>
 
       {/* Score card */}
-      <div className="w-full max-w-xs bg-gray-50 rounded-2xl border border-gray-200 p-5 space-y-3">
+      <div className="w-full max-w-xs bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-3">
         <div className="flex justify-between items-center">
-          <span className="text-sm text-gray-500">This run</span>
-          <span className="text-2xl font-bold text-gray-900">
+          <span className="text-sm text-slate-500 dark:text-slate-400">This run</span>
+          <span className="text-2xl font-bold text-slate-900 dark:text-white">
             {correctCount}/{total}
-            <span className="text-base font-medium text-gray-500 ml-1">({pct}%)</span>
+            <span className="text-base font-medium text-slate-500 dark:text-slate-400 ml-1">({pct}%)</span>
           </span>
         </div>
 
         {/* Progress bar */}
-        <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+        <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
           <div
             className={`h-full ${catColors.badgeClass} rounded-full transition-all duration-700`}
             style={{ width: `${pct}%` }}
@@ -589,14 +589,14 @@ const CompletionScreen: React.FC<{
         </button>
         <button
           onClick={onChangeLevel}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
         >
           <ChevronLeft size={15} />
           Change Level
         </button>
         <button
           onClick={onSwitchCategory}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
         >
           Other Category
         </button>
@@ -784,12 +784,12 @@ export const ChallengeEngine: React.FC<ChallengeEngineProps> = ({
         <button
           onClick={handleChangeLevel}
           aria-label="Back to level select"
-          className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors flex-shrink-0"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex-shrink-0"
         >
           <ChevronLeft size={16} />
         </button>
         <div className="flex-1">
-          <div className="flex justify-between text-xs text-gray-500 mb-1">
+          <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-1">
             <span className="font-medium">
               {difficulty && DIFFICULTY_CONFIG[difficulty].emoji}{" "}
               {difficulty && DIFFICULTY_CONFIG[difficulty].label}
@@ -798,7 +798,7 @@ export const ChallengeEngine: React.FC<ChallengeEngineProps> = ({
               {currentIndex + 1} / {challenges.length}
             </span>
           </div>
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${colors.badgeClass}`}
               style={{ width: `${(currentIndex / challenges.length) * 100}%` }}
@@ -825,12 +825,12 @@ export const ChallengeEngine: React.FC<ChallengeEngineProps> = ({
             )}
           </div>
           <h2 className="text-xl font-bold text-gray-900">{challenge.title}</h2>
-          <p className="text-gray-600 mt-1 text-sm">{challenge.question}</p>
+          <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">{challenge.question}</p>
         </div>
 
         {/* Preview */}
         <div className="mb-5">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
+          <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
             Target Layout
           </p>
           <ChallengePreview challenge={challenge} />
@@ -903,7 +903,7 @@ export const ChallengeEngine: React.FC<ChallengeEngineProps> = ({
                   ? "bg-red-300 text-white"
                   : i < currentIndex
                   ? "bg-gray-300 text-gray-500"
-                  : "bg-white border-2 border-gray-200 text-gray-400",
+                  : "bg-white border-2 border-gray-200 text-gray-600 dark:text-gray-400",
               ].join(" ")}
             >
               {i + 1}

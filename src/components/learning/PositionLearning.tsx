@@ -91,7 +91,7 @@ export const PositionLearning: React.FC = () => {
             </div>
           ))}
         </div>
-        <p className="text-xs text-gray-400 mt-1">Click an element to select and edit it.</p>
+        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Click an element to select and edit it.</p>
       </section>
 
       {/* Controls + Code */}

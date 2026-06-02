@@ -23,7 +23,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
 
   const getItemStyle = useCallback((): React.CSSProperties => {
     const style: React.CSSProperties = {
-      backgroundColor: item.color || "#cbd5e1",
+      backgroundColor: item.color || "#94a3b8",
       position: "relative",
       boxSizing: "border-box",
       transition: "all 0.2s ease",
@@ -113,9 +113,9 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
       aria-selected={isSelected}
       className={[
         "min-w-10 min-h-10 rounded-lg shadow-md transition-all relative",
-        item.isContainer && !isSelected ? "border-2 border-dashed border-indigo-400" : "",
-        isHovered ? "ring-2 ring-blue-400" : "",
-        isSelected ? "ring-2 ring-indigo-500 bg-indigo-50" : "",
+        item.isContainer && !isSelected ? "border-2 border-dashed border-sky-400 dark:border-sky-600" : "",
+        isHovered ? "ring-2 ring-sky-400 dark:ring-sky-500" : "",
+        isSelected ? "ring-2 ring-sky-500 bg-sky-50/80 dark:bg-sky-950/30" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -124,7 +124,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
     >
       {/* Item action toolbar */}
       <div
-        className={`absolute top-2 right-2 flex gap-1 transition-opacity z-10 bg-white/80 rounded-md p-1 backdrop-blur-sm ${
+        className={`absolute top-2 right-2 flex gap-1 transition-opacity z-10 bg-white/90 dark:bg-slate-800/90 rounded-lg p-1 backdrop-blur-sm shadow-sm ${
           isHovered ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         role="toolbar"
@@ -133,7 +133,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
         <button
           onClick={(e) => { e.stopPropagation(); setShowProperties(!showProperties); }}
           aria-label="Toggle item properties"
-          className="p-1 rounded hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400 text-slate-600 dark:text-slate-300"
         >
           <Settings size={14} />
         </button>
@@ -142,8 +142,10 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
           <button
             onClick={(e) => { e.stopPropagation(); handleToggleGroup(item.id); }}
             aria-label={item.isContainer ? "Convert to item" : "Convert to container"}
-            className={`p-1 rounded focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
-              item.isContainer ? "bg-indigo-200 hover:bg-indigo-300" : "bg-white hover:bg-gray-100"
+            className={`p-1 rounded focus:outline-none focus:ring-2 focus:ring-sky-400 ${
+              item.isContainer
+                ? "bg-sky-100 dark:bg-sky-900/50 hover:bg-sky-200 dark:hover:bg-sky-800 text-sky-700 dark:text-sky-300"
+                : "hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
             }`}
           >
             <Layers size={14} />
@@ -154,7 +156,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
           <button
             onClick={(e) => { e.stopPropagation(); addSubItem(item.id); }}
             aria-label="Add child item"
-            className="bg-green-100 p-1 rounded hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="bg-emerald-100 dark:bg-emerald-900/50 p-1 rounded hover:bg-emerald-200 dark:hover:bg-emerald-800 text-emerald-700 dark:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
             <Plus size={14} />
           </button>
@@ -163,7 +165,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
         <button
           onClick={(e) => { e.stopPropagation(); handleRemoveItem(item.id); }}
           aria-label={`Remove ${label}`}
-          className="bg-red-100 p-1 rounded hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-400"
+          className="bg-red-100 dark:bg-red-900/50 p-1 rounded hover:bg-red-200 dark:hover:bg-red-800 text-red-600 dark:text-red-400 focus:outline-none focus:ring-2 focus:ring-red-400"
         >
           <Trash2 size={14} />
         </button>
@@ -171,7 +173,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
 
       {/* Drag handle */}
       <div
-        className="absolute top-2 left-2 opacity-40 cursor-grab active:cursor-grabbing"
+        className="absolute top-2 left-2 opacity-40 cursor-grab active:cursor-grabbing text-white"
         aria-hidden="true"
       >
         <Grip size={14} />
@@ -189,10 +191,10 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
 
       {/* Leaf item content */}
       {!item.isContainer && (
-        <div className="h-full w-full flex flex-col items-center justify-center text-xs font-medium p-4">
-          <div>{label}</div>
+        <div className="h-full w-full flex flex-col items-center justify-center text-xs font-semibold p-4 text-slate-900">
+          <div className="drop-shadow">{label}</div>
           {getFlexInfo() && (
-            <div className="mt-1 text-gray-600 text-xs max-w-full overflow-hidden text-ellipsis">
+            <div className="mt-1 text-white/80 text-[10px] max-w-full overflow-hidden text-ellipsis text-center">
               {getFlexInfo()}
             </div>
           )}
@@ -204,7 +206,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
         <div className="w-full h-full" style={getContainerStyle()}>
           {item.childItems?.length ? (
             <>
-              <div className="absolute top-0 left-0 right-0 h-6 flex items-center justify-center text-[10px] text-gray-500 bg-white/50 rounded-t-lg pointer-events-none">
+              <div className="absolute top-0 left-0 right-0 h-6 flex items-center justify-center text-[10px] text-white/70 bg-black/20 rounded-t-lg pointer-events-none">
                 Container {itemNumber}
               </div>
               {item.childItems.map((childItem) => (
@@ -225,7 +227,7 @@ const FlexItem: React.FC<FlexItemProps> = memo(({
               ))}
             </>
           ) : (
-            <div className="h-full w-full flex items-center justify-center text-xs text-gray-500 italic">
+            <div className="h-full w-full flex items-center justify-center text-xs text-white/70 italic">
               Empty container — add items
             </div>
           )}
