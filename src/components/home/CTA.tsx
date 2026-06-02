@@ -79,7 +79,7 @@ const CTA: React.FC = () => {
               },
               {
                 title: "Earn a Certificate",
-                description: "Finish all challenges to unlock a certificate!",
+                description: "Complete all levels to download a free certificate — no account needed.",
                 color: "blue",
               },
             ]}

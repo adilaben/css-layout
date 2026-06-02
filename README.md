@@ -12,7 +12,7 @@ CSS Master is a free, no-login-required web application that teaches CSS layout 
 ## Features
 
 ### Learning Mode
-- **16 challenges** across Flexbox (8) and CSS Grid (8)
+- **30 challenges** across Flexbox (15) and CSS Grid (15)
 - Three difficulty levels: Beginner, Intermediate, Advanced
 - Multiple-choice questions with live CSS visual previews
 - Instant explanation after every answer
@@ -151,7 +151,7 @@ All quiz content lives in [`src/data/challenges.ts`](src/data/challenges.ts). Ea
 
 ```typescript
 {
-  id: "flex-09",                   // unique string — never reuse
+  id: "flex-16",                   // unique string — never reuse
   category: "flexbox",             // "flexbox" | "grid"
   difficulty: "intermediate",      // "beginner" | "intermediate" | "advanced"
   title: "My New Challenge",

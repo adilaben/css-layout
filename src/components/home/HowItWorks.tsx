@@ -49,7 +49,7 @@ const HowItWorks = () => {
       textColor: "text-green-600",
       numberBgColor: "bg-green-500",
       title: "Earn a Certificate",
-      text: "Finish all CSS layout challenges to unlock a certificate!",
+      text: "Complete all levels to download a free certificate — no account needed.",
     },
   ];
 

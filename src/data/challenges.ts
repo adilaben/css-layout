@@ -284,6 +284,211 @@ const flexChallenges: Challenge[] = [
     explanation:
       "Lower order values appear first. All items default to order: 0. order: -1 is less than 0, so C moves before A and B regardless of its DOM position.",
   },
+  {
+    id: "flex-09",
+    category: "flexbox",
+    difficulty: "beginner",
+    title: "Push to End",
+    question: "Which value aligns all items to the right end of the container?",
+    property: "justify-content",
+    preview: {
+      containerStyle: {
+        display: "flex",
+        justifyContent: "flex-end",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "1", color: "bg-indigo-400" },
+        { label: "2", color: "bg-purple-400" },
+        { label: "3", color: "bg-pink-400" },
+      ],
+    },
+    options: [
+      "justify-content: flex-start",
+      "justify-content: flex-end",
+      "align-items: flex-end",
+      "text-align: right",
+    ],
+    correctIndex: 1,
+    explanation:
+      "justify-content: flex-end pushes items to the end of the main axis — the right side in a row container. align-items: flex-end moves items to the bottom (cross axis), not the right.",
+  },
+  {
+    id: "flex-10",
+    category: "flexbox",
+    difficulty: "beginner",
+    title: "Why Same Height?",
+    question: "Items A and C are shorter than B, yet all become the same height. Which default property causes this?",
+    property: "align-items",
+    preview: {
+      containerStyle: {
+        display: "flex",
+        alignItems: "stretch",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "A", color: "bg-indigo-400" },
+        { label: "B", color: "bg-purple-400", className: "py-6" },
+        { label: "C", color: "bg-pink-400" },
+      ],
+    },
+    options: [
+      "height: 100% on each item",
+      "align-items: stretch (default)",
+      "flex-grow: 1",
+      "align-content: stretch",
+    ],
+    correctIndex: 1,
+    explanation:
+      "align-items: stretch is the default value. It makes all flex items expand along the cross axis to match the tallest sibling. This is why items in a row automatically share the same height.",
+  },
+  {
+    id: "flex-11",
+    category: "flexbox",
+    difficulty: "intermediate",
+    title: "Shrink Factor",
+    question: "Item B shrinks much more than A and C when space runs out. Which property on B controls this?",
+    property: "flex-shrink",
+    preview: {
+      containerStyle: {
+        display: "flex",
+        gap: 4,
+        padding: 12,
+      },
+      items: [
+        { label: "A", color: "bg-indigo-400", className: "w-20" },
+        { label: "B (3×)", color: "bg-purple-500", className: "w-8" },
+        { label: "C", color: "bg-pink-400", className: "w-20" },
+      ],
+    },
+    options: [
+      "flex-grow: 3 on item B",
+      "flex-shrink: 3 on item B",
+      "min-width: 0 on item B",
+      "flex-basis: 0 on item B",
+    ],
+    correctIndex: 1,
+    explanation:
+      "flex-shrink determines how much an item shrinks relative to siblings when the container is too small. flex-shrink: 3 means B loses 3× more space than items with the default flex-shrink: 1.",
+  },
+  {
+    id: "flex-12",
+    category: "flexbox",
+    difficulty: "intermediate",
+    title: "The flex Shorthand",
+    question: "What does flex: 1 actually expand to?",
+    property: "flex (shorthand)",
+    preview: {
+      containerStyle: {
+        display: "flex",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "flex:1", color: "bg-indigo-500", className: "flex-1" },
+        { label: "flex:1", color: "bg-purple-500", className: "flex-1" },
+        { label: "flex:2", color: "bg-pink-500", className: "flex-[2]" },
+      ],
+    },
+    options: [
+      "flex-grow: 1 only",
+      "flex-grow: 1, flex-shrink: 1, flex-basis: 0%",
+      "flex-grow: 1, flex-shrink: 0, flex-basis: auto",
+      "width: 1fr",
+    ],
+    correctIndex: 1,
+    explanation:
+      "flex: 1 expands to flex-grow: 1, flex-shrink: 1, flex-basis: 0%. The 0% basis makes items start from zero and grow proportionally — unlike flex-basis: auto which respects content size first, often causing unequal widths.",
+  },
+  {
+    id: "flex-13",
+    category: "flexbox",
+    difficulty: "intermediate",
+    title: "Item Spacing",
+    question: "Which property adds consistent spacing between flex items without adding space at the outer edges?",
+    property: "gap",
+    preview: {
+      containerStyle: {
+        display: "flex",
+        gap: 16,
+        padding: 12,
+      },
+      items: [
+        { label: "1", color: "bg-indigo-400" },
+        { label: "2", color: "bg-purple-400" },
+        { label: "3", color: "bg-pink-400" },
+        { label: "4", color: "bg-blue-400" },
+      ],
+    },
+    options: [
+      "margin: 0 8px on each item",
+      "padding: 16px on the container",
+      "gap: 16px",
+      "justify-content: space-between",
+    ],
+    correctIndex: 2,
+    explanation:
+      "gap adds space only between items, not at the outer edges. margin: 0 8px adds space on both sides of each item, creating double-gaps and unwanted outer spacing. space-between stretches across the full available area rather than using a fixed pixel value.",
+  },
+  {
+    id: "flex-14",
+    category: "flexbox",
+    difficulty: "advanced",
+    title: "Fixed-Size Item",
+    question: "What does flex: 0 0 200px mean for a flex item?",
+    property: "flex-grow + flex-shrink + flex-basis",
+    preview: {
+      containerStyle: {
+        display: "flex",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "grow", color: "bg-indigo-400", className: "flex-1" },
+        { label: "fixed 80px", color: "bg-purple-600", className: "w-20 shrink-0" },
+        { label: "grow", color: "bg-pink-400", className: "flex-1" },
+      ],
+    },
+    options: [
+      "Grows and shrinks, starting at 200px",
+      "Cannot grow or shrink — stays exactly 200px",
+      "Grows up to a maximum of 200px",
+      "Sets width: 200px with auto margins",
+    ],
+    correctIndex: 1,
+    explanation:
+      "flex: 0 0 200px sets flex-grow: 0 (no growing), flex-shrink: 0 (no shrinking), flex-basis: 200px. The result is a rigid item locked at 200px regardless of container size — the classic pattern for a fixed sidebar.",
+  },
+  {
+    id: "flex-15",
+    category: "flexbox",
+    difficulty: "advanced",
+    title: "The Overflow Trap",
+    question: "A flex item with flex: 1 contains a very long word that overflows its container. What is the minimal CSS fix?",
+    property: "min-width",
+    preview: {
+      containerStyle: {
+        display: "flex",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "sidebar", color: "bg-indigo-400", className: "w-16 shrink-0" },
+        { label: "averylongword", color: "bg-purple-500", className: "flex-1 min-w-0 truncate" },
+      ],
+    },
+    options: [
+      "overflow: hidden on the flex container",
+      "min-width: 0 on the flex item",
+      "flex-shrink: 999 on the flex item",
+      "word-break: break-all on the flex item",
+    ],
+    correctIndex: 1,
+    explanation:
+      "Flex items have min-width: auto by default, which prevents them from shrinking below their content's intrinsic width. Setting min-width: 0 removes this floor so the item can shrink normally, allowing overflow: hidden or truncation to work as expected.",
+  },
 ];
 
 // ─────────────────────────────────────────────
@@ -551,6 +756,232 @@ const gridChallenges: Challenge[] = [
     correctIndex: 1,
     explanation:
       "Named lines let you reference column/row positions semantically. You define them in grid-template-columns: [main-start] 1fr [main-end]. Then grid-column: main-start / main-end places the item between those named lines.",
+  },
+  {
+    id: "grid-09",
+    category: "grid",
+    difficulty: "beginner",
+    title: "Row Span",
+    question: "Which property makes a grid item span 2 rows?",
+    property: "grid-row",
+    preview: {
+      containerStyle: {
+        display: "grid",
+        gridTemplateColumns: "repeat(2, 1fr)",
+        gridAutoRows: "50px",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "Tall (2 rows)", color: "bg-purple-500", className: "row-span-2" },
+        { label: "1", color: "bg-indigo-400" },
+        { label: "2", color: "bg-pink-400" },
+        { label: "3", color: "bg-indigo-400" },
+      ],
+    },
+    options: [
+      "height: 2",
+      "rowspan: 2",
+      "grid-row: span 2",
+      "grid-template-rows: span 2",
+    ],
+    correctIndex: 2,
+    explanation:
+      "grid-row: span 2 tells the item to occupy 2 row tracks. It mirrors grid-column: span N on the row axis. rowspan is an HTML table attribute — there is no equivalent CSS property with that name.",
+  },
+  {
+    id: "grid-10",
+    category: "grid",
+    difficulty: "beginner",
+    title: "Horizontal Cell Alignment",
+    question: "Which property aligns items horizontally inside their own grid cells?",
+    property: "justify-items",
+    preview: {
+      containerStyle: {
+        display: "grid",
+        gridTemplateColumns: "repeat(3, 1fr)",
+        justifyItems: "center",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "1", color: "bg-indigo-400", className: "w-8" },
+        { label: "2", color: "bg-purple-400", className: "w-10" },
+        { label: "3", color: "bg-pink-400", className: "w-8" },
+        { label: "4", color: "bg-indigo-400", className: "w-10" },
+        { label: "5", color: "bg-purple-400", className: "w-8" },
+        { label: "6", color: "bg-pink-400", className: "w-10" },
+      ],
+    },
+    options: [
+      "justify-content: center",
+      "text-align: center",
+      "justify-items: center",
+      "align-content: center",
+    ],
+    correctIndex: 2,
+    explanation:
+      "justify-items aligns items inside their individual cells on the inline (horizontal) axis. justify-content is a higher-level property that moves the entire grid track group inside the container — only relevant when the grid is narrower than its container.",
+  },
+  {
+    id: "grid-11",
+    category: "grid",
+    difficulty: "intermediate",
+    title: "auto-fit vs auto-fill",
+    question: "With only 2 items in a wide grid using minmax(100px, 1fr), how do auto-fit and auto-fill differ?",
+    property: "auto-fit vs auto-fill",
+    preview: {
+      containerStyle: {
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(60px, 1fr))",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "1", color: "bg-indigo-400" },
+        { label: "2", color: "bg-purple-400" },
+      ],
+    },
+    options: [
+      "auto-fill keeps empty column tracks; auto-fit collapses them so items grow to fill space",
+      "auto-fit creates more columns; auto-fill creates fewer",
+      "They behave identically in all cases",
+      "auto-fill wraps items to new rows; auto-fit keeps them on one row",
+    ],
+    correctIndex: 0,
+    explanation:
+      "Both create as many columns as fit. The difference: auto-fill reserves empty column tracks, capping item width; auto-fit collapses empty tracks to zero so remaining items can expand via 1fr to fill the full container width.",
+  },
+  {
+    id: "grid-12",
+    category: "grid",
+    difficulty: "intermediate",
+    title: "Line-Based Placement",
+    question: "An item has grid-column: 2 / 4. In a 4-column grid, how many column tracks does it actually span?",
+    property: "grid-column",
+    preview: {
+      containerStyle: {
+        display: "grid",
+        gridTemplateColumns: "repeat(4, 1fr)",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "col 1", color: "bg-indigo-300" },
+        { label: "cols 2→3", color: "bg-purple-500", className: "[grid-column:2/4]" },
+        { label: "col 4", color: "bg-pink-300" },
+        { label: "5", color: "bg-indigo-300" },
+        { label: "6", color: "bg-purple-300" },
+        { label: "7", color: "bg-pink-300" },
+        { label: "8", color: "bg-indigo-300" },
+      ],
+    },
+    options: [
+      "4 columns (starts at 2, ends at 4 inclusive)",
+      "2 column tracks (from line 2 to line 4)",
+      "3 columns (columns 2, 3, and 4)",
+      "1 column (position 2 with width 4)",
+    ],
+    correctIndex: 1,
+    explanation:
+      "Grid line numbers start at 1 at the container edge. grid-column: 2 / 4 starts at line 2 and ends at line 4, spanning 2 column tracks (the 2nd and 3rd columns). A common mistake is treating the numbers as column indices rather than line positions.",
+  },
+  {
+    id: "grid-13",
+    category: "grid",
+    difficulty: "intermediate",
+    title: "minmax() Sizing",
+    question: "What does minmax(150px, 1fr) define for a grid column?",
+    property: "minmax()",
+    preview: {
+      containerStyle: {
+        display: "grid",
+        gridTemplateColumns: "repeat(3, minmax(50px, 1fr))",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "≥50px", color: "bg-purple-400" },
+        { label: "≥50px", color: "bg-indigo-400" },
+        { label: "≥50px", color: "bg-pink-400" },
+      ],
+    },
+    options: [
+      "The column is always exactly 150px",
+      "The column is at least 150px and can grow up to its 1fr share of available space",
+      "The column starts at 1fr and can shrink down to 150px",
+      "Responsive: 150px on mobile, 1fr on desktop",
+    ],
+    correctIndex: 1,
+    explanation:
+      "minmax(min, max) defines a size range. minmax(150px, 1fr) means the column is at least 150px but expands proportionally with other 1fr columns when extra space is available. This is the core of the auto-fill/auto-fit responsive grid pattern.",
+  },
+  {
+    id: "grid-14",
+    category: "grid",
+    difficulty: "advanced",
+    title: "Fill the Gaps",
+    question: "Large spanning items leave holes because subsequent items cannot fit beside them. Which value backfills those gaps?",
+    property: "grid-auto-flow",
+    preview: {
+      containerStyle: {
+        display: "grid",
+        gridTemplateColumns: "repeat(3, 1fr)",
+        gridAutoFlow: "dense",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "wide", color: "bg-purple-500", className: "col-span-2" },
+        { label: "1", color: "bg-indigo-400" },
+        { label: "2", color: "bg-pink-400" },
+        { label: "wide", color: "bg-purple-500", className: "col-span-2" },
+        { label: "3", color: "bg-indigo-400" },
+      ],
+    },
+    options: [
+      "grid-auto-flow: column",
+      "grid-auto-flow: dense",
+      "grid-template: dense",
+      "align-content: dense",
+    ],
+    correctIndex: 1,
+    explanation:
+      "grid-auto-flow: dense enables a backfilling algorithm. The browser searches earlier in the grid for holes and places smaller items into them, reducing whitespace. The trade-off is that visual order may no longer match source order.",
+  },
+  {
+    id: "grid-15",
+    category: "grid",
+    difficulty: "advanced",
+    title: "Implicit Row Height",
+    question: "A grid defines columns but no rows. Items overflow onto implicit rows with content-based height. How do you give all implicit rows a fixed 100px height?",
+    property: "grid-auto-rows",
+    preview: {
+      containerStyle: {
+        display: "grid",
+        gridTemplateColumns: "repeat(3, 1fr)",
+        gridAutoRows: "60px",
+        gap: 8,
+        padding: 12,
+      },
+      items: [
+        { label: "1", color: "bg-purple-400" },
+        { label: "2", color: "bg-indigo-400" },
+        { label: "3", color: "bg-pink-400" },
+        { label: "4 (implicit)", color: "bg-purple-300" },
+        { label: "5", color: "bg-indigo-300" },
+        { label: "6", color: "bg-pink-300" },
+      ],
+    },
+    options: [
+      "grid-template-rows: 100px (defines explicit rows)",
+      "height: 100px on each item",
+      "grid-auto-rows: 100px",
+      "row-height: 100px",
+    ],
+    correctIndex: 2,
+    explanation:
+      "grid-auto-rows controls the size of implicitly-created rows. grid-template-rows only applies to explicitly defined rows and would need updating as item count changes. grid-auto-rows handles dynamic content gracefully without knowing the row count.",
   },
 ];
 

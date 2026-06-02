@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
-import { Grid, StretchHorizontal, BookOpen, Trophy, FlaskConical } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Grid, StretchHorizontal, BookOpen, Trophy, FlaskConical, Download } from "lucide-react";
 import type { Category } from "@/data/challenges";
 import { CHALLENGES_BY_CATEGORY, TOTAL_CHALLENGES } from "@/data/challenges";
 import { ChallengeEngine } from "@/components/learning/ChallengeEngine";
 import { FlexboxLearning } from "@/components/learning/FlexboxLearning";
 import { GridLearning } from "@/components/learning/GridLearning";
+import { downloadCertificate } from "@/utils/certificate";
 
 // ─────────────────────────────────────────────
 // Types
@@ -50,13 +51,41 @@ const CATEGORY_TABS: CategoryTab[] = [
 // Page
 // ─────────────────────────────────────────────
 
+const STORAGE_KEY = "css-master-v2";
+const ALL_LEVEL_KEYS = [
+  "flexbox-beginner",
+  "flexbox-intermediate",
+  "flexbox-advanced",
+  "grid-beginner",
+  "grid-intermediate",
+  "grid-advanced",
+] as const;
+
 const LearningMode: React.FC = () => {
   const [category, setCategory] = useState<Category>("flexbox");
   const [mode, setMode] = useState<Mode>("challenge");
+  const [allComplete, setAllComplete] = useState(false);
+
+  useEffect(() => {
+    function check() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw) as { levels?: Record<string, unknown> };
+        const levels = data?.levels ?? {};
+        setAllComplete(ALL_LEVEL_KEYS.every((k) => k in levels));
+      } catch {
+        // ignore
+      }
+    }
+    check();
+    window.addEventListener("storage", check);
+    return () => window.removeEventListener("storage", check);
+  }, []);
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         {/* Page header */}
         <header className="mb-8">
@@ -153,6 +182,30 @@ const LearningMode: React.FC = () => {
             </>
           )}
         </main>
+
+        {/* Certificate banner — shown when all 6 levels have been attempted */}
+        {allComplete && (
+          <div className="mt-6 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+                <Trophy className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="font-bold text-base leading-tight">You&apos;ve completed all CSS challenges!</p>
+                <p className="text-indigo-100 text-sm mt-0.5">
+                  All {TOTAL_CHALLENGES} challenges across Flexbox &amp; Grid — Beginner to Advanced
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={downloadCertificate}
+              className="flex items-center gap-2 bg-white text-indigo-700 font-semibold px-5 py-2.5 rounded-xl hover:bg-indigo-50 transition-colors shadow-md whitespace-nowrap shrink-0"
+            >
+              <Download size={15} />
+              Download Certificate
+            </button>
+          </div>
+        )}
 
         {/* Footer note */}
         <p className="text-center text-xs text-gray-400 mt-6">
