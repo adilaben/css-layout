@@ -1,19 +1,21 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Grid, StretchHorizontal, BookOpen, Trophy, FlaskConical, Download } from "lucide-react";
+import { Grid, StretchHorizontal, BookOpen, Trophy, FlaskConical, Download, GraduationCap } from "lucide-react";
 import type { Category } from "@/data/challenges";
 import { CHALLENGES_BY_CATEGORY, TOTAL_CHALLENGES } from "@/data/challenges";
 import { ChallengeEngine } from "@/components/learning/ChallengeEngine";
 import { FlexboxLearning } from "@/components/learning/FlexboxLearning";
 import { GridLearning } from "@/components/learning/GridLearning";
+import { FlexLearn } from "@/components/learning/FlexLearn";
+import { GridLearn } from "@/components/learning/GridLearn";
 import { downloadCertificate } from "@/utils/certificate";
 
 // ─────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────
 
-type Mode = "challenge" | "sandbox";
+type Mode = "learn" | "challenge" | "sandbox";
 
 interface CategoryTab {
   id: Category;
@@ -63,7 +65,7 @@ const ALL_LEVEL_KEYS = [
 
 const LearningMode: React.FC = () => {
   const [category, setCategory] = useState<Category>("flexbox");
-  const [mode, setMode] = useState<Mode>("challenge");
+  const [mode, setMode] = useState<Mode>("learn");
   const [allComplete, setAllComplete] = useState(false);
 
   useEffect(() => {
@@ -112,18 +114,18 @@ const LearningMode: React.FC = () => {
         </header>
 
         {/* Mode switch */}
-        <div className="flex items-center gap-2 mb-6 bg-white border border-gray-200 rounded-xl p-1 shadow-sm w-fit">
+        <div className="flex items-center gap-1 mb-6 bg-white border border-gray-200 rounded-xl p-1 shadow-sm w-fit flex-wrap">
           <button
-            onClick={() => setMode("challenge")}
-            aria-pressed={mode === "challenge"}
+            onClick={() => setMode("learn")}
+            aria-pressed={mode === "learn"}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              mode === "challenge"
+              mode === "learn"
                 ? "bg-indigo-600 text-white shadow"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            <Trophy size={14} />
-            Challenges
+            <GraduationCap size={14} />
+            Learn
           </button>
           <button
             onClick={() => setMode("sandbox")}
@@ -136,6 +138,18 @@ const LearningMode: React.FC = () => {
           >
             <FlaskConical size={14} />
             Sandbox
+          </button>
+          <button
+            onClick={() => setMode("challenge")}
+            aria-pressed={mode === "challenge"}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              mode === "challenge"
+                ? "bg-indigo-600 text-white shadow"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Trophy size={14} />
+            Challenge
           </button>
         </div>
 
@@ -167,7 +181,12 @@ const LearningMode: React.FC = () => {
 
         {/* Main content */}
         <main className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8">
-          {mode === "challenge" ? (
+          {mode === "learn" ? (
+            <>
+              {category === "flexbox" && <FlexLearn />}
+              {category === "grid" && <GridLearn />}
+            </>
+          ) : mode === "challenge" ? (
             <ChallengeEngine
               key={category}
               category={category}

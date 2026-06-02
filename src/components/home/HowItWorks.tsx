@@ -1,13 +1,13 @@
 import { useState } from "react";
 import {
-  ListChecks,
+  BookOpen,
+  FlaskConical,
   Code2,
+  FileBadge2,
   LayoutGrid,
   Settings,
   Code,
   Clipboard,
-  FileBadge2,
-  ListCheck,
 } from "lucide-react";
 
 const HowItWorks = () => {
@@ -20,28 +20,28 @@ const HowItWorks = () => {
 
   const learningSteps = [
     {
-      icon: ListChecks,
+      icon: BookOpen,
       bgColor: "bg-amber-100",
       textColor: "text-amber-600",
       numberBgColor: "bg-amber-500",
-      title: "Choose a Concept",
-      text: "Select flexbox or grid challenges to test your skills",
+      title: "Read the Guide",
+      text: "Study every Flexbox & Grid property with interactive live demos and code examples",
     },
     {
-      icon: Code2,
+      icon: FlaskConical,
       bgColor: "bg-indigo-100",
       textColor: "text-indigo-600",
       numberBgColor: "bg-indigo-500",
-      title: "Solve Challenges",
-      text: "Complete interactive puzzles to reinforce layout concepts",
+      title: "Practice in Sandbox",
+      text: "Experiment freely with CSS properties — no pressure, no scoring",
     },
     {
-      icon: ListCheck,
+      icon: Code2,
       bgColor: "bg-purple-100",
       textColor: "text-purple-600",
       numberBgColor: "bg-purple-500",
-      title: "Track Progress",
-      text: "See how many challenges you've completed and keep improving!",
+      title: "Take the Challenges",
+      text: "Quiz yourself with 30 challenges across Beginner, Intermediate, and Advanced levels",
     },
     {
       icon: FileBadge2,

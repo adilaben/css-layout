@@ -12,12 +12,14 @@ This document covers everything a developer needs to understand the codebase, ex
 4. [Data Flow Diagrams](#4-data-flow-diagrams)
 5. [TypeScript Type System](#5-typescript-type-system)
 6. [The Challenge System](#6-the-challenge-system)
-7. [The Studio System](#7-the-studio-system)
-8. [Code Generator](#8-code-generator)
-9. [Routing & Pages](#9-routing--pages)
-10. [Styling Conventions](#10-styling-conventions)
-11. [Adding Features — Step-by-Step Recipes](#11-adding-features--step-by-step-recipes)
-12. [Known Limitations & Future Work](#12-known-limitations--future-work)
+7. [The Learning Guide System](#7-the-learning-guide-system)
+8. [The Certificate System](#8-the-certificate-system)
+9. [The Studio System](#9-the-studio-system)
+10. [Code Generator](#10-code-generator)
+11. [Routing & Pages](#11-routing--pages)
+12. [Styling Conventions](#12-styling-conventions)
+13. [Adding Features — Step-by-Step Recipes](#13-adding-features--step-by-step-recipes)
+14. [Known Limitations & Future Work](#14-known-limitations--future-work)
 
 ---
 
@@ -40,9 +42,11 @@ The app is **fully client-side** after the initial static render — no API rout
 | Navigation, scroll effects | `Navigation.tsx` | Local `useState` |
 | Studio flex properties | `store/flex/flexSlice.ts` | Redux |
 | Studio grid properties | `store/grid/gridSlice.ts` | Redux |
-| Challenge progress & streaks | `ChallengeEngine.tsx` | `localStorage` |
+| Challenge progress & streaks | `ChallengeEngine.tsx` | `localStorage` (`"css-master-v2"`) |
+| Certificate unlock check | `learning/page.tsx` | `localStorage` read-only |
 | Code output format selection | `studio/page.tsx` | Local `useState` |
 | Sandbox controls (learning) | `FlexboxLearning.tsx`, `GridLearning.tsx` | Local `useState` |
+| Learn guide demo state | `FlexLearn.tsx`, `GridLearn.tsx` | Local `useState` per section |
 
 **Rule:** Only move state to Redux when it needs to be shared across more than one component subtree. Everything else stays local.
 
@@ -186,6 +190,8 @@ src/
 │   │                           Wraps children in ReduxProvider
 │   ├── page.tsx                Landing page — "use client" (animations)
 │   ├── learning/page.tsx       Learning page — "use client"
+│   │                           Modes: learn | sandbox | challenge
+│   │                           Certificate banner when all levels complete
 │   └── studio/page.tsx         Studio page — "use client"
 │
 ├── components/
@@ -206,6 +212,10 @@ src/
 │   ├── learning/
 │   │   ├── ChallengeEngine.tsx The quiz: question card, answer options, feedback,
 │   │   │                       progress dots, completion screen, streaks
+│   │   ├── FlexLearn.tsx       Flexbox visual learning guide (Learn tab)
+│   │   │                       12 sections, interactive demos, static value cards
+│   │   ├── GridLearn.tsx       CSS Grid visual learning guide (Learn tab)
+│   │   │                       12 sections, interactive demos, static value cards
 │   │   ├── FlexboxLearning.tsx Flexbox sandbox (pure local state)
 │   │   └── GridLearning.tsx    Grid sandbox (pure local state)
 │   │
@@ -237,7 +247,7 @@ src/
 │           └── Preview.tsx               Zone overlay preview
 │
 ├── data/
-│   └── challenges.ts           Pure data — all challenge definitions
+│   └── challenges.ts           Pure data — all 30 challenge definitions
 │                               No JSX, no imports from React
 │
 ├── hooks/
@@ -258,6 +268,8 @@ src/
     ├── types.ts                Single source of truth for all TS types
     ├── codeGenerator.ts        Pure functions: generateFlexboxCode,
     │                           generateGridCode, generatePositionCode
+    ├── certificate.ts          Canvas-based certificate PNG generator
+    │                           No external dependencies — browser Canvas 2D API only
     └── getRandomColor.ts       Returns a pastel hex from a fixed palette
 ```
 
@@ -297,12 +309,47 @@ User clicks answer option
   ▼
 ChallengeEngine.tsx handleAnswer(index)
   ├─ setSelectedAnswer(index)          [local state → triggers re-render with feedback]
-  ├─ setProgress(prev => {             [local state]
-  │    completed: { ...prev.completed, [challenge.id]: correct },
-  │    streak: correct ? prev.streak + 1 : 0,
-  │    totalCorrect: ...
-  │  })
-  └─ saveProgress(updated)             [writes to localStorage]
+  ├─ newAnswers = { ...sessionAnswers, [challenge.id]: correct }
+  ├─ setSessionAnswers(newAnswers)
+  ├─ if correct → setSessionCorrect(n + 1)
+  └─ setProgress(prev => {
+       globalStreak: correct ? prev.globalStreak + 1 : 0,
+       levels: prev.levels   [levels only saved on session complete]
+     })
+     └─ saveProgress(updated)          [writes to localStorage key "css-master-v2"]
+
+On final answer (currentIndex + 1 >= challenges.length):
+  handleNext() → setProgress(prev => {
+    levels: {
+      ...prev.levels,
+      ["flexbox-beginner"]: { bestCorrect, totalChallenges, attempts, lastAnswers }
+    }
+  }) → saveProgress → setScreen("completion")
+```
+
+### Certificate unlock check
+
+```
+learning/page.tsx mounts
+  │
+  ▼
+useEffect → localStorage.getItem("css-master-v2")
+  │
+  ▼
+Parse → check levels object has all 6 keys:
+  ["flexbox-beginner", "flexbox-intermediate", "flexbox-advanced",
+   "grid-beginner",    "grid-intermediate",    "grid-advanced"]
+  │
+  ├─ All present → setAllComplete(true) → CertificateBanner renders
+  └─ Missing any → banner stays hidden
+
+User clicks "Download Certificate"
+  │
+  ▼
+downloadCertificate() [utils/certificate.ts]
+  ├─ createElement("canvas") 800×560
+  ├─ drawCertificate(ctx) — pure Canvas 2D drawing
+  └─ canvas.toDataURL("image/png") → <a download> click → PNG saved
 ```
 
 ---
@@ -372,7 +419,7 @@ Every component that accepts props has an interface in `types.ts`. The naming co
 
 ### Data (`src/data/challenges.ts`)
 
-Pure TypeScript — no React, no JSX, no side effects.
+Pure TypeScript — no React, no JSX, no side effects. Currently **30 challenges**: Flexbox (15) and CSS Grid (15), each split across 3 difficulty levels (5 per level).
 
 ```typescript
 interface Challenge {
@@ -405,30 +452,147 @@ interface PreviewItem {
 
 ### Engine (`src/components/learning/ChallengeEngine.tsx`)
 
-State inside the engine:
+**localStorage key:** `"css-master-v2"`
 
-| State | Type | Purpose |
-|---|---|---|
-| `currentIndex` | `number` | Which challenge is active |
-| `selectedAnswer` | `number \| null` | `null` = unanswered |
-| `sessionCorrect` | `number` | Score for this session |
-| `done` | `boolean` | Completion screen trigger |
-| `progress` | `Progress` | Loaded from `localStorage` on mount |
-
-`Progress` (stored in `localStorage` under key `"css-master-progress"`):
+**Stored shape:**
 ```typescript
-interface Progress {
-  completed: Record<string, boolean>  // challengeId → was it answered correctly
-  streak: number                       // consecutive correct answers
-  totalCorrect: number
+interface StoredProgress {
+  levels: Partial<Record<LevelKey, LevelRecord>>;  // "flexbox-beginner", etc.
+  globalStreak: number;
+}
+
+type LevelKey = `${Category}-${Difficulty}`;
+// e.g. "flexbox-beginner" | "flexbox-intermediate" | "grid-advanced" | ...
+
+interface LevelRecord {
+  bestCorrect: number;
+  totalChallenges: number;
+  attempts: number;
+  lastAnswers: Record<string, boolean>;  // challengeId → was correct
 }
 ```
 
-**Resetting progress:** There is currently no UI for this. To add one, call `localStorage.removeItem("css-master-progress")` and re-initialize the `progress` state. A "Reset Progress" button in the settings or the completion screen would be the right place.
+State inside the engine (all local, nothing in Redux):
+
+| State | Type | Purpose |
+|---|---|---|
+| `screen` | `"level-select" \| "quiz" \| "completion"` | Which of the 3 screens to show |
+| `difficulty` | `Difficulty \| null` | Currently active difficulty |
+| `currentIndex` | `number` | Which challenge is active |
+| `selectedAnswer` | `number \| null` | `null` = unanswered |
+| `sessionCorrect` | `number` | Score for this session |
+| `sessionAnswers` | `Record<string, boolean>` | Per-challenge result this session |
+| `progress` | `StoredProgress` | Loaded from `localStorage` on mount |
+
+**Level key format:** `"flexbox-beginner"`, `"flexbox-intermediate"`, `"flexbox-advanced"`, `"grid-beginner"`, `"grid-intermediate"`, `"grid-advanced"`. There are exactly 6 possible keys.
+
+**Resetting a level:** The "Reset" (trash) button on the level select screen calls `resetLevel(category, difficulty)` which deletes the matching key from `progress.levels` and writes back to `localStorage`.
 
 ---
 
-## 7. The Studio System
+## 7. The Learning Guide System
+
+### Overview
+
+`FlexLearn.tsx` and `GridLearn.tsx` are **read-only, fully self-contained** learning guides. They use only local `useState` — no Redux, no `localStorage`. Each file is structured as a list of `<Sec>` sections with a horizontal table-of-contents nav at the top.
+
+### Pattern: `InteractiveDemo`
+
+The key component in each guide is the `InteractiveDemo` generic:
+
+```typescript
+function InteractiveDemo<T extends string>({
+  values,    // readonly T[] — the CSS values to cycle through
+  initial,   // T — the default selected value
+  render,    // (val: T) => React.CSSProperties — applied to the demo container
+  cssLine,   // (val: T) => string — shown in the "live:" readout below the demo
+  count,     // number of boxes to render (default 3 for flex, 6 for grid)
+}: ...)
+```
+
+Clicking a value button calls `setActive(v)`, which re-renders the demo container with the new inline style. The `transition-all duration-300` class gives the smooth animated feel.
+
+### Pattern: `ValCard`
+
+Static comparison cards — one per value — used alongside `InteractiveDemo` to give a side-by-side visual overview of all values at once:
+
+```typescript
+<ValCard value="flex-start" desc="Packed to the start (default)">
+  <MiniDemo style={{ justifyContent: "flex-start" }} />
+</ValCard>
+```
+
+### Pattern: `Sec`
+
+Section wrapper that:
+1. Provides an `id` attribute for anchor navigation (prefixed `flex-` or `grid-`)
+2. Renders a `<Badge>` with the property name
+3. Renders the title and description
+4. Adds `scroll-mt-4` so the header is not hidden under the sticky tab bar
+
+### Table of Contents
+
+Each file has a `TOC` array of `{ id, label }` objects rendered as anchor links. The `href` is `#flex-${id}` or `#grid-${id}` — matching the `id` attribute on each `<Sec>`.
+
+### Adding a new property section
+
+1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array.
+2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block in the JSX.
+3. Inside: use `<InteractiveDemo>` for clickable demo, `<ValCard>` grid for static comparisons, `<CodeBlock>` for the code example.
+4. No other file needs to change.
+
+---
+
+## 8. The Certificate System
+
+### File: `src/utils/certificate.ts`
+
+Pure browser utility — no React, no external dependencies. Uses the native **Canvas 2D API**.
+
+```typescript
+export function downloadCertificate(): void
+```
+
+Internally it calls `drawCertificate(ctx: CanvasRenderingContext2D)` which is a module-level function (not a closure) to avoid TypeScript's null-narrowing limitations with nested functions.
+
+### Canvas layout (800 × 560 px)
+
+```
+┌──────────────── gradient bar ─────────────────┐
+│                                               │
+│  ⌐ corner    CSS MASTER           corner ¬   │
+│              Certificate of Completion        │
+│          ──────── gradient rule ────────      │
+│          This certifies the successful...     │
+│              All CSS Layout Challenges        │
+│          Flexbox · CSS Grid · Beginner...     │
+│                Awarded on <date>              │
+│                    ╭────╮                     │
+│                    │ ★  │  ← radial gradient  │
+│                    │CERT│     seal            │
+│                    ╰────╯                     │
+│                  cssmaster.dev                │
+└──────────────── gradient bar ─────────────────┘
+```
+
+### Unlock logic (`src/app/learning/page.tsx`)
+
+```typescript
+const ALL_LEVEL_KEYS = [
+  "flexbox-beginner", "flexbox-intermediate", "flexbox-advanced",
+  "grid-beginner",    "grid-intermediate",    "grid-advanced",
+] as const;
+
+// On mount + on storage events:
+const levels = JSON.parse(localStorage.getItem("css-master-v2")).levels ?? {};
+const allComplete = ALL_LEVEL_KEYS.every((k) => k in levels);
+```
+
+`allComplete = true` when every one of the 6 level keys has been attempted at least once (any score). The `storage` event listener keeps the banner in sync if the user completes a level in a different tab.
+
+---
+
+## 9. The Studio System
 
 ### Component composition
 
@@ -481,7 +645,7 @@ useEffect(() => {
 
 ---
 
-## 8. Code Generator
+## 10. Code Generator
 
 **File:** `src/utils/codeGenerator.ts`
 
@@ -503,13 +667,15 @@ For the Flexbox generator, `generateNestedItems` is a recursive helper that walk
 
 ---
 
-## 9. Routing & Pages
+## 11. Routing & Pages
 
 | Route | Server/Client | Key state |
 |---|---|---|
 | `/` | `"use client"` (for animations) | `selectedLayout`, `progress`, `isVisible` |
-| `/learning` | `"use client"` | `category`, `mode` |
+| `/learning` | `"use client"` | `category`, `mode` (`"learn" \| "sandbox" \| "challenge"`), `allComplete` |
 | `/studio` | `"use client"` | `selectedLayout`, `outputFormat`, `generatedCode`, `copiedState` |
+
+The `/learning` page starts in `"learn"` mode so first-time users land on the reading guide. `mode` is local state — it resets on navigation away and back.
 
 All pages are **statically prerendered** (`○` in build output). No server-side data fetching. The `"use client"` directive is needed for interactivity but does not prevent static generation.
 
@@ -517,7 +683,7 @@ The `ReduxProvider` is rendered inside `<main>` in `layout.tsx` (not at the root
 
 ---
 
-## 10. Styling Conventions
+## 12. Styling Conventions
 
 **Tailwind-first.** Inline styles are only used for values that change at runtime (flex container styles, grid template strings, item colours).
 
@@ -542,15 +708,26 @@ className={[
 
 ---
 
-## 11. Adding Features — Step-by-Step Recipes
+## 13. Adding Features — Step-by-Step Recipes
 
 ### Add a new challenge
 
 1. Open `src/data/challenges.ts`.
 2. Add a `Challenge` object to `flexChallenges` or `gridChallenges`.
-3. Use a unique `id` following the pattern `flex-NN` / `grid-NN`.
+3. Use a unique `id` following the pattern `flex-NN` / `grid-NN` (current max: `flex-15`, `grid-15`).
 4. Test the visual preview using inline `containerStyle` + `items`.
 5. That is all — no other file needs to change.
+
+### Add a new learn section to FlexLearn or GridLearn
+
+1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array near the top of the file.
+2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block in the JSX.
+3. Inside the section, add one of:
+   - `<InteractiveDemo values={[...]} initial={...} render={v => ({...})} cssLine={v => ...} />` — for a clickable live demo
+   - A `<div className="grid ...">` of `<ValCard>` components — for a static side-by-side comparison
+   - Both — interactive demo first, then a static grid of all values
+4. End the section with `<CodeBlock code={`...`} />`.
+5. No other file needs to change.
 
 ### Add a new output format (e.g., "styled-components")
 
@@ -570,9 +747,9 @@ className={[
 6. Expose it via `useFlexStudio.ts`.
 7. Add it to `generateFlexboxCode` in `codeGenerator.ts`.
 
-### Add state persistence (localStorage)
+### Add state persistence (localStorage) for the Studio
 
-Currently state resets on page refresh. To persist Redux state:
+Currently Studio state resets on page refresh. To persist Redux state:
 
 1. `npm install redux-persist`
 2. Wrap the flex/grid reducers with `persistReducer` in `store/index.ts`.
@@ -581,16 +758,16 @@ Currently state resets on page refresh. To persist Redux state:
 
 ---
 
-## 12. Known Limitations & Future Work
+## 14. Known Limitations & Future Work
 
 | Area | Current state | Path forward |
 |---|---|---|
-| **Persistence** | State resets on refresh | Add `redux-persist` (see recipe above) |
+| **Studio persistence** | State resets on refresh | Add `redux-persist` (see recipe above) |
 | **Testing** | No test runner configured | Add Vitest + React Testing Library; test pure functions (`generateFlexboxCode`, `findItemById`, reducers) first |
-| **Position Studio** | Hidden tab (no `LayoutSelector` entry) | Uncomment in `LayoutSelector.tsx` and add position challenges to the learning mode |
-| **Certificate** | Promised on landing page, not implemented | Add a certificate generation screen in `ChallengeEngine` when all challenges are completed |
-| **More challenges** | 16 total (8 flex, 8 grid) | Add to `src/data/challenges.ts` — no code changes needed |
+| **Position Studio** | Hidden tab (no `LayoutSelector` entry) | Uncomment in `LayoutSelector.tsx` and add position challenges |
 | **Bootstrap format** | Code path exists in generator, not exposed in UI | Add to `AVAILABLE_FORMATS` in `CodeOutput.tsx` |
 | **ResizeObserver** | `CodeBlock` uses `setTimeout` for measurements | Replace with `ResizeObserver` for more accurate overflow detection |
 | **Error boundaries** | None | Wrap `FlexStudio` and `GridStudio` in an `ErrorBoundary` to prevent full-page crashes |
 | **Accessibility** | Drag-and-drop is mouse-only | Implement keyboard-based reordering with arrow keys in `FlexDisplay` |
+| **Learn guide animations** | CSS transitions only (no scroll-triggered effects) | Add Intersection Observer to animate sections into view as the user scrolls |
+| **Certificate name field** | Certificate prints generic text, no user name | Add an optional name input before download |

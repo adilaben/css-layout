@@ -1,10 +1,10 @@
 # CSS Master
 
-> An interactive playground to learn, practice, and perfect modern CSS layouts — visually.
+> An interactive platform to read, practice, and master modern CSS layouts — from a visual guide to hands-on challenges.
 
 CSS Master is a free, no-login-required web application that teaches CSS layout techniques through two complementary tools:
 
-- **Learning Mode** — Quiz-style challenges that test your knowledge of Flexbox and Grid properties, with instant visual feedback, streak tracking, and progress saving.
+- **Learning Mode** — A complete three-step learning journey: study every property in an interactive visual guide, experiment freely in the Sandbox, then quiz yourself with 30 challenges and earn a downloadable certificate.
 - **Layout Studio** — A drag-and-drop canvas where you build Flexbox and Grid layouts visually and instantly get production-ready CSS or Tailwind code.
 
 ---
@@ -12,14 +12,31 @@ CSS Master is a free, no-login-required web application that teaches CSS layout 
 ## Features
 
 ### Learning Mode
+
+The learning page has three modes, designed to be used in order:
+
+#### 1. Learn tab (new)
+- **Flexbox guide** — 12 sections covering every core property: `flex-direction`, `justify-content`, `align-items`, `flex-wrap`, `align-content`, `gap`, `flex-grow`, `flex-shrink`, `flex` shorthand, `align-self`, `order`
+- **CSS Grid guide** — 12 sections covering: `grid-template-columns/rows`, `fr` + `repeat()`, `gap`, `grid-column`/`grid-row` (span + line placement), `grid-template-areas`, `auto-fill` vs `auto-fit`, `minmax()`, `place-items`, `grid-auto-flow: dense`, implicit grid
+- Each section includes an **interactive live demo** (click a value to see it applied in real time), static value-card comparisons, and a copy-ready code example
+- Horizontal table-of-contents chips for quick navigation
+
+#### 2. Sandbox tab
+- Free-form playground to experiment with Flexbox or Grid properties without any scoring or pressure
+
+#### 3. Challenge tab
 - **30 challenges** across Flexbox (15) and CSS Grid (15)
 - Three difficulty levels: Beginner, Intermediate, Advanced
 - Multiple-choice questions with live CSS visual previews
 - Instant explanation after every answer
-- Streak counter and per-challenge progress dots
-- **Sandbox tab** — free-form playground to explore properties without pressure
+- Streak counter and per-challenge progress minimap
 - Progress persisted to `localStorage` — survives page refresh
-- Zero login required
+
+#### Certificate
+- Complete all 6 levels (both categories × all difficulties) to unlock a **Download Certificate** button
+- Certificate is generated client-side on an HTML Canvas and downloaded as a PNG — no server, no account
+
+---
 
 ### Layout Studio
 - Interactive Flexbox builder — add/remove items, drag to reorder, nest containers
@@ -43,6 +60,8 @@ CSS Master is a free, no-login-required web application that teaches CSS layout 
 | State | Redux Toolkit (RTK) |
 | Icons | lucide-react |
 | Drag & Drop (Position Studio) | @dnd-kit/core |
+
+No external dependencies are required for the certificate generator — it uses the browser's native Canvas 2D API.
 
 ---
 
@@ -89,7 +108,7 @@ css-master/
 │   │   ├── layout.tsx          # Root layout (Navigation, Footer, Redux provider)
 │   │   ├── page.tsx            # Landing page (hero, HowItWorks, FAQ, CTA)
 │   │   ├── learning/
-│   │   │   └── page.tsx        # Learning Mode page
+│   │   │   └── page.tsx        # Learning Mode page (Learn / Sandbox / Challenge)
 │   │   └── studio/
 │   │       └── page.tsx        # Layout Studio page
 │   │
@@ -103,6 +122,8 @@ css-master/
 │   │   │   └── Testimonials.tsx
 │   │   ├── learning/           # Learning Mode components
 │   │   │   ├── ChallengeEngine.tsx   # Quiz engine (progress, streaks, feedback)
+│   │   │   ├── FlexLearn.tsx         # Flexbox visual learning guide
+│   │   │   ├── GridLearn.tsx         # CSS Grid visual learning guide
 │   │   │   ├── FlexboxLearning.tsx   # Flexbox sandbox
 │   │   │   └── GridLearning.tsx      # Grid sandbox
 │   │   └── studio/             # Layout Studio components
@@ -135,6 +156,7 @@ css-master/
 │   └── utils/
 │       ├── types.ts            # All shared TypeScript types
 │       ├── codeGenerator.ts    # CSS / Tailwind code generation logic
+│       ├── certificate.ts      # Canvas-based certificate PNG generator
 │       └── getRandomColor.ts
 │
 ├── public/
@@ -171,6 +193,16 @@ All quiz content lives in [`src/data/challenges.ts`](src/data/challenges.ts). Ea
 ```
 
 Append to `flexChallenges` or `gridChallenges` — the UI picks it up automatically with no other changes required.
+
+---
+
+## Adding a New Learn Section
+
+Each learning guide (`FlexLearn.tsx` / `GridLearn.tsx`) is a list of `<Sec>` components. To add a new property section:
+
+1. Add an entry to the `TOC` array at the top of the file (provides the navigation chip and anchor).
+2. Add a `<Sec id="…" badge="…" title="…" desc={…}>` block anywhere in the JSX.
+3. Inside the section, use `<InteractiveDemo>` for a clickable live demo or `<ValCard>` for static value comparisons, then close with a `<CodeBlock>`.
 
 ---
 

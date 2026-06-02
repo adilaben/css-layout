@@ -63,18 +63,18 @@ const CTA: React.FC = () => {
             buttonColor="bg-indigo-600 hover:bg-indigo-700"
             features={[
               {
-                title: "Master Layouts",
-                description: "Learn CSS concepts including Flexbox and Grid",
+                title: "Visual Learning Guide",
+                description: "12 Flexbox + 12 Grid properties explained with interactive live demos",
                 color: "blue",
               },
               {
-                title: "Interactive Challenges",
-                description: "Learn with hands-on exercises",
+                title: "Free-form Sandbox",
+                description: "Experiment with every property — no scoring, no pressure",
                 color: "blue",
               },
               {
-                title: "Track Progress",
-                description: "See completed challenges and keep improving!",
+                title: "30 Quiz Challenges",
+                description: "Test yourself across Beginner, Intermediate, and Advanced levels",
                 color: "blue",
               },
               {
