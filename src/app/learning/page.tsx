@@ -1,96 +1,63 @@
 "use client";
 
 import React, { useState } from "react";
-import { Grid, StretchHorizontal, Move, BookOpen } from "lucide-react";
-import type { LayoutMode } from "@/utils/types";
+import { Grid, StretchHorizontal, BookOpen, Trophy, FlaskConical } from "lucide-react";
+import type { Category } from "@/data/challenges";
+import { CHALLENGES_BY_CATEGORY, TOTAL_CHALLENGES } from "@/data/challenges";
+import { ChallengeEngine } from "@/components/learning/ChallengeEngine";
 import { FlexboxLearning } from "@/components/learning/FlexboxLearning";
 import { GridLearning } from "@/components/learning/GridLearning";
-import { PositionLearning } from "@/components/learning/PositionLearning";
 
 // ─────────────────────────────────────────────
-// Tab definitions
+// Types
 // ─────────────────────────────────────────────
 
-interface Tab {
-  type: LayoutMode;
+type Mode = "challenge" | "sandbox";
+
+interface CategoryTab {
+  id: Category;
   icon: React.ReactNode;
-  title: string;
-  description: string;
+  label: string;
+  count: number;
   accent: string;
   activeClass: string;
 }
 
-const TABS: Tab[] = [
+// ─────────────────────────────────────────────
+// Data
+// ─────────────────────────────────────────────
+
+const CATEGORY_TABS: CategoryTab[] = [
   {
-    type: "flex",
+    id: "flexbox",
     icon: <StretchHorizontal className="w-5 h-5" />,
-    title: "Flexbox",
-    description: "One-dimensional layouts",
+    label: "Flexbox",
+    count: CHALLENGES_BY_CATEGORY.flexbox.length,
     accent: "indigo",
     activeClass: "bg-indigo-600 text-white shadow-md shadow-indigo-200",
   },
   {
-    type: "grid",
+    id: "grid",
     icon: <Grid className="w-5 h-5" />,
-    title: "CSS Grid",
-    description: "Two-dimensional layouts",
+    label: "CSS Grid",
+    count: CHALLENGES_BY_CATEGORY.grid.length,
     accent: "purple",
     activeClass: "bg-purple-600 text-white shadow-md shadow-purple-200",
   },
-  {
-    type: "position",
-    icon: <Move className="w-5 h-5" />,
-    title: "Positioning",
-    description: "Element placement & stacking",
-    accent: "blue",
-    activeClass: "bg-blue-600 text-white shadow-md shadow-blue-200",
-  },
 ];
-
-const CONCEPT_NOTES: Record<LayoutMode, React.ReactNode> = {
-  flex: (
-    <div className="text-sm text-gray-600 leading-relaxed space-y-1">
-      <p>
-        <strong>Flexbox</strong> distributes items along a single axis (row or column).
-        Use <code className="bg-gray-100 px-1 rounded">justify-content</code> to align along the
-        main axis and <code className="bg-gray-100 px-1 rounded">align-items</code> for the
-        cross axis.
-      </p>
-    </div>
-  ),
-  grid: (
-    <div className="text-sm text-gray-600 leading-relaxed space-y-1">
-      <p>
-        <strong>CSS Grid</strong> places items in rows <em>and</em> columns simultaneously.
-        Define the template with{" "}
-        <code className="bg-gray-100 px-1 rounded">grid-template-columns</code> and use{" "}
-        <code className="bg-gray-100 px-1 rounded">gap</code> to control spacing.
-      </p>
-    </div>
-  ),
-  position: (
-    <div className="text-sm text-gray-600 leading-relaxed space-y-1">
-      <p>
-        <strong>Positioning</strong> removes elements from the normal document flow.{" "}
-        <code className="bg-gray-100 px-1 rounded">absolute</code> anchors to the nearest
-        positioned ancestor,{" "}
-        <code className="bg-gray-100 px-1 rounded">fixed</code> anchors to the viewport, and{" "}
-        <code className="bg-gray-100 px-1 rounded">sticky</code> sticks on scroll.
-      </p>
-    </div>
-  ),
-};
 
 // ─────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────
 
 const LearningMode: React.FC = () => {
-  const [selectedLayout, setSelectedLayout] = useState<LayoutMode>("flex");
+  const [category, setCategory] = useState<Category>("flexbox");
+  const [mode, setMode] = useState<Mode>("challenge");
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
         {/* Page header */}
         <header className="mb-8">
           <div className="flex items-center gap-3 mb-2">
@@ -98,57 +65,99 @@ const LearningMode: React.FC = () => {
               <BookOpen className="w-6 h-6 text-indigo-600" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              CSS Layout Learning
+              CSS Layout Challenges
             </h1>
           </div>
           <p className="text-gray-600 max-w-xl">
-            Interact with the controls to see how each CSS layout property affects the
-            visual output — then copy the generated code.
+            Look at the visual preview and pick the correct CSS property. Track your streak
+            and master every layout concept.
           </p>
+
+          {/* Global stats pill */}
+          <div className="mt-3 inline-flex items-center gap-2 bg-white border border-gray-200 rounded-full px-4 py-1.5 shadow-sm">
+            <Trophy size={14} className="text-amber-500" />
+            <span className="text-sm text-gray-600">
+              <span className="font-semibold text-gray-900">{TOTAL_CHALLENGES}</span> challenges across Flexbox &amp; Grid
+            </span>
+          </div>
         </header>
 
-        {/* Tab navigation */}
-        <nav
-          aria-label="Layout type selector"
-          className="flex flex-col sm:flex-row gap-3 mb-8"
-        >
-          {TABS.map((tab) => (
+        {/* Mode switch */}
+        <div className="flex items-center gap-2 mb-6 bg-white border border-gray-200 rounded-xl p-1 shadow-sm w-fit">
+          <button
+            onClick={() => setMode("challenge")}
+            aria-pressed={mode === "challenge"}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              mode === "challenge"
+                ? "bg-indigo-600 text-white shadow"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Trophy size={14} />
+            Challenges
+          </button>
+          <button
+            onClick={() => setMode("sandbox")}
+            aria-pressed={mode === "sandbox"}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              mode === "sandbox"
+                ? "bg-indigo-600 text-white shadow"
+                : "text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <FlaskConical size={14} />
+            Sandbox
+          </button>
+        </div>
+
+        {/* Category tabs */}
+        <nav aria-label="Layout category" className="flex gap-3 mb-6 flex-wrap">
+          {CATEGORY_TABS.map((tab) => (
             <button
-              key={tab.type}
-              onClick={() => setSelectedLayout(tab.type)}
-              aria-pressed={selectedLayout === tab.type}
-              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-medium transition-all ${
-                selectedLayout === tab.type
+              key={tab.id}
+              onClick={() => setCategory(tab.id)}
+              aria-pressed={category === tab.id}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
+                category === tab.id
                   ? tab.activeClass
-                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                  : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 shadow-sm"
               }`}
             >
               {tab.icon}
-              <span className="flex flex-col items-start text-left">
-                <span>{tab.title}</span>
-                <span
-                  className={`text-xs font-normal ${
-                    selectedLayout === tab.type ? "opacity-80" : "text-gray-400"
-                  }`}
-                >
-                  {tab.description}
-                </span>
+              <span>{tab.label}</span>
+              <span
+                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                  category === tab.id ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
+                }`}
+              >
+                {tab.count}
               </span>
             </button>
           ))}
         </nav>
 
-        {/* Concept note */}
-        <div className="mb-6 bg-white rounded-xl border border-gray-200 px-4 py-3 shadow-sm">
-          {CONCEPT_NOTES[selectedLayout]}
-        </div>
-
-        {/* Playground */}
+        {/* Main content */}
         <main className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sm:p-8">
-          {selectedLayout === "flex" && <FlexboxLearning />}
-          {selectedLayout === "grid" && <GridLearning />}
-          {selectedLayout === "position" && <PositionLearning />}
+          {mode === "challenge" ? (
+            <ChallengeEngine
+              key={category}
+              category={category}
+              onRequestCategoryChange={() =>
+                setCategory((prev) => (prev === "flexbox" ? "grid" : "flexbox"))
+              }
+            />
+          ) : (
+            <>
+              {category === "flexbox" && <FlexboxLearning />}
+              {category === "grid" && <GridLearning />}
+            </>
+          )}
         </main>
+
+        {/* Footer note */}
+        <p className="text-center text-xs text-gray-400 mt-6">
+          Progress is saved locally in your browser.
+        </p>
       </div>
     </div>
   );
