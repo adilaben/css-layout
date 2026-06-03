@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 // ─── Shared micro-components ───────────────────────────────────────────────────
 
@@ -41,10 +41,10 @@ const Sec = ({ id, badge, title, desc, children }: {
   id: string; badge: string; title: string;
   desc: React.ReactNode; children: React.ReactNode;
 }) => (
-  <section id={`grid-${id}`} className="scroll-mt-4 pb-8 border-b border-gray-100 last:border-0 space-y-4">
+  <section id={`grid-${id}`} className="scroll-mt-20 pb-8 border-b border-gray-100 last:border-0 space-y-4">
     <div>
       <Badge label={badge} />
-      <h2 className="text-lg font-bold text-gray-900 mt-2 mb-1">{title}</h2>
+      <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mt-2 mb-1">{title}</h2>
       <div className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{desc}</div>
     </div>
     {children}
@@ -128,20 +128,74 @@ const TOC = [
 
 // ─── Main component ────────────────────────────────────────────────────────────
 
-export const GridLearn: React.FC = () => (
-  <div className="space-y-8">
-    {/* ToC */}
-    <nav className="flex gap-2 flex-wrap" aria-label="CSS Grid sections">
-      {TOC.map(({ id, label }) => (
-        <a
-          key={id}
-          href={`#grid-${id}`}
-          className="px-3 py-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 text-xs font-medium hover:bg-violet-100 dark:hover:bg-violet-900/40 transition-colors"
-        >
-          {label}
-        </a>
-      ))}
-    </nav>
+export const GridLearn: React.FC = () => {
+  const [activeId, setActiveId] = useState(TOC[0].id);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id.slice("grid-".length));
+          }
+        }
+      },
+      { rootMargin: "-80px 0px -75% 0px", threshold: 0 }
+    );
+    TOC.forEach(({ id }) => {
+      const el = document.getElementById(`grid-${id}`);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      {/* Mobile: horizontal pill nav */}
+      <nav className="md:hidden flex gap-2 flex-wrap mb-4" aria-label="CSS Grid sections">
+        {TOC.map(({ id, label }) => (
+          <a
+            key={id}
+            href={`#grid-${id}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              activeId === id
+                ? "bg-violet-600 text-white"
+                : "bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 hover:bg-violet-100 dark:hover:bg-violet-900/40"
+            }`}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="flex gap-8">
+        {/* Desktop sticky sidebar */}
+        <aside className="hidden md:block w-44 shrink-0">
+          <nav className="sticky top-20" aria-label="CSS Grid sections">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-3 px-3">
+              On this page
+            </p>
+            <ul className="space-y-0.5">
+              {TOC.map(({ id, label }) => (
+                <li key={id}>
+                  <a
+                    href={`#grid-${id}`}
+                    className={`block pl-3 pr-2 py-1.5 rounded-r-lg text-xs transition-colors border-l-2 ${
+                      activeId === id
+                        ? "border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300 font-semibold"
+                        : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+
+        {/* Scrollable content */}
+        <div className="flex-1 min-w-0 space-y-8">
 
     {/* ── 1. Intro ───────────────────────────────────────── */}
     <Sec id="intro" badge="display: grid" title="What is CSS Grid?" desc={
@@ -544,5 +598,9 @@ export const GridLearn: React.FC = () => (
   grid-auto-rows: 80px;          /* all extra rows get this height */
 }`} />
     </Sec>
-  </div>
-);
+
+        </div>
+      </div>
+    </>
+  );
+};

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Grid, StretchHorizontal, BookOpen, Trophy, FlaskConical, Download, GraduationCap } from "lucide-react";
+import { Grid, StretchHorizontal, Trophy, FlaskConical, Download, GraduationCap, Lock, User } from "lucide-react";
 import type { Category } from "@/data/challenges";
 import { CHALLENGES_BY_CATEGORY, TOTAL_CHALLENGES } from "@/data/challenges";
 import { ChallengeEngine } from "@/components/learning/ChallengeEngine";
@@ -63,19 +63,51 @@ const ALL_LEVEL_KEYS = [
   "grid-advanced",
 ] as const;
 
+interface LevelRecord {
+  bestCorrect: number;
+  totalChallenges: number;
+}
+
+interface StoredProgress {
+  levels?: Partial<Record<string, LevelRecord>>;
+}
+
+function readScore(): { correct: number; total: number } | undefined {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return undefined;
+    const data = JSON.parse(raw) as StoredProgress;
+    const levels = data?.levels ?? {};
+    let correct = 0, total = 0;
+    for (const key of ALL_LEVEL_KEYS) {
+      const rec = levels[key];
+      if (rec) { correct += rec.bestCorrect; total += rec.totalChallenges; }
+    }
+    return total > 0 ? { correct, total } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const LearningMode: React.FC = () => {
   const [category, setCategory] = useState<Category>("flexbox");
   const [mode, setMode] = useState<Mode>("learn");
   const [allComplete, setAllComplete] = useState(false);
+  const [completedCount, setCompletedCount] = useState(0);
+  const [userName, setUserName] = useState("");
+  const [score, setScore] = useState<{ correct: number; total: number } | undefined>();
 
   useEffect(() => {
     function check() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw) as { levels?: Record<string, unknown> };
+        if (!raw) { setCompletedCount(0); return; }
+        const data = JSON.parse(raw) as StoredProgress;
         const levels = data?.levels ?? {};
-        setAllComplete(ALL_LEVEL_KEYS.every((k) => k in levels));
+        const done = ALL_LEVEL_KEYS.filter((k) => k in levels).length;
+        setCompletedCount(done);
+        setAllComplete(done === ALL_LEVEL_KEYS.length);
+        setScore(readScore());
       } catch {
         // ignore
       }
@@ -118,18 +150,19 @@ const LearningMode: React.FC = () => {
               onClick={() => setMode("learn")}
               aria-pressed={mode === "learn"}
               className={`flex items-center gap-3 p-3 rounded-xl border-l-4 transition-all duration-200 ${mode === "learn"
-                  ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
-                  : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
+                : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
                 }`}
             >
               <div className={`p-2 rounded-lg transition-colors ${mode === "learn"
-                  ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                 }`}>
                 <GraduationCap size={14} />
               </div>
               <div className="text-left">
                 <p className="font-semibold text-sm">Learn</p>
+                <div className="text-xs text-gray-500">Read visual examples &amp; property references.</div>
               </div>
             </button>
 
@@ -137,18 +170,19 @@ const LearningMode: React.FC = () => {
               onClick={() => setMode("sandbox")}
               aria-pressed={mode === "sandbox"}
               className={`flex items-center gap-3 p-3 rounded-xl border-l-4 transition-all duration-200 ${mode === "sandbox"
-                  ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
-                  : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
+                : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
                 }`}
             >
               <div className={`p-2 rounded-lg transition-colors ${mode === "sandbox"
-                  ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                 }`}>
                 <FlaskConical size={14} />
               </div>
               <div className="text-left">
                 <p className="font-semibold text-sm">Sandbox</p>
+                <div className="text-xs text-gray-500">Experiment freely and see live CSS output.</div>
               </div>
             </button>
 
@@ -156,18 +190,19 @@ const LearningMode: React.FC = () => {
               onClick={() => setMode("challenge")}
               aria-pressed={mode === "challenge"}
               className={`flex items-center gap-3 p-3 rounded-xl border-l-4 transition-all duration-200 ${mode === "challenge"
-                  ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
-                  : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                ? "bg-sky-50 dark:bg-sky-950/30 border-sky-500 text-sky-800 dark:text-sky-200"
+                : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
                 }`}
             >
               <div className={`p-2 rounded-lg transition-colors ${mode === "challenge"
-                  ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                ? "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
                 }`}>
                 <Trophy size={14} />
               </div>
               <div className="text-left">
                 <p className="font-semibold text-sm">Challenge</p>
+                <div className="text-xs text-gray-500">Test your skills from Beginner to Advanced.</div>
               </div>
             </button>
           </div>
@@ -218,8 +253,8 @@ const LearningMode: React.FC = () => {
               onClick={() => setCategory(tab.id)}
               aria-pressed={category === tab.id}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${category === tab.id
-                  ? tab.activeClass
-                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm"
+                ? tab.activeClass
+                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm"
                 }`}
             >
               {tab.icon}
@@ -257,27 +292,71 @@ const LearningMode: React.FC = () => {
           )}
         </main>
 
-        {/* Certificate banner — shown when all 6 levels have been attempted */}
-        {allComplete && (
-          <div className="mt-6 bg-gradient-to-r from-sky-500 to-cyan-500 rounded-2xl p-5 sm:p-6 text-white shadow-lg shadow-sky-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
-                <Trophy className="w-5 h-5" />
+        {/* Certificate section — always visible; locked until all 6 levels complete */}
+        {!allComplete ? (
+          <div className="mt-6 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-5 sm:p-6 transition-colors">
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-11 h-11 bg-slate-200 dark:bg-slate-800 rounded-xl flex items-center justify-center shrink-0">
+                  <Lock className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                </div>
+                <div>
+                  <p className="font-bold text-base text-slate-400 dark:text-slate-500 leading-tight">Your certificate is waiting</p>
+                  <p className="text-slate-400 dark:text-slate-500 text-sm mt-0.5">
+                    Complete all 6 challenge levels to unlock your personalized certificate
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-bold text-base leading-tight">You&apos;ve completed all CSS challenges!</p>
-                <p className="text-indigo-100 text-sm mt-0.5">
-                  All {TOTAL_CHALLENGES} challenges across Flexbox &amp; Grid — Beginner to Advanced
-                </p>
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  {ALL_LEVEL_KEYS.map((k) => (
+                    <div
+                      key={k}
+                      className={`w-3 h-3 rounded-full transition-colors ${completedCount >= ALL_LEVEL_KEYS.indexOf(k) + 1 ? "bg-sky-400" : "bg-slate-200 dark:bg-slate-700"}`}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs text-slate-400 dark:text-slate-500">{completedCount}/{ALL_LEVEL_KEYS.length} levels completed</span>
               </div>
             </div>
-            <button
-              onClick={downloadCertificate}
-              className="flex items-center gap-2 bg-white text-sky-700 font-semibold px-5 py-2.5 rounded-xl hover:bg-sky-50 transition-colors shadow-md whitespace-nowrap shrink-0"
-            >
-              <Download size={15} />
-              Download Certificate
-            </button>
+          </div>
+        ) : (
+          <div className="mt-6 bg-gradient-to-r from-sky-500 to-cyan-500 rounded-2xl p-5 sm:p-6 text-white shadow-lg shadow-sky-500/20">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="font-bold text-base leading-tight">You&apos;ve completed all challenges!</p>
+                  <p className="text-sky-100 text-sm mt-0.5">
+                    {score
+                      ? `${score.correct}/${score.total} correct across Flexbox & Grid`
+                      : `All ${TOTAL_CHALLENGES} challenges — Flexbox & Grid, Beginner to Advanced`}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                <div className="relative flex-1 sm:w-52">
+                  <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-sky-200 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    placeholder="Your name on certificate"
+                    maxLength={48}
+                    className="w-full pl-8 pr-3 py-2.5 rounded-xl bg-white/20 placeholder-sky-200 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
+                  />
+                </div>
+                <button
+                  onClick={() => downloadCertificate({ name: userName.trim() || "CSS Developer", score })}
+                  className="flex items-center justify-center gap-2 bg-white text-sky-700 font-semibold px-5 py-2.5 rounded-xl hover:bg-sky-50 transition-colors shadow-md whitespace-nowrap"
+                >
+                  <Download size={15} />
+                  Download Certificate
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

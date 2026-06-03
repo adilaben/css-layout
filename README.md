@@ -1,8 +1,8 @@
-# CSS Master
+# Layout Lab
 
-> An interactive platform to read, practice, and master modern CSS layouts — from a visual guide to hands-on challenges.
+> An interactive platform to learn CSS Flexbox & Grid — from a visual reference guide to hands-on challenges.
 
-CSS Master is a free, no-login-required web application that teaches CSS layout techniques through two complementary tools:
+Layout Lab is a free, no-login-required web application focused on CSS Flexbox and Grid layouts through two complementary tools:
 
 - **Learning Mode** — A complete three-step learning journey: study every property in an interactive visual guide, experiment freely in the Sandbox, then quiz yourself with 30 challenges and earn a downloadable certificate.
 - **Layout Studio** — A drag-and-drop canvas where you build Flexbox and Grid layouts visually and instantly get production-ready CSS or Tailwind code.
