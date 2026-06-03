@@ -1,4 +1,4 @@
-# Developer Guide — CSS Master [original template]
+# Developer Guide — Layout Lab
 
 This document covers everything a developer needs to understand the codebase, extend it safely, and reason about the architecture.
 
@@ -43,10 +43,10 @@ The app is **fully client-side** after the initial static render — no API rout
 | Studio flex properties | `store/flex/flexSlice.ts` | Redux |
 | Studio grid properties | `store/grid/gridSlice.ts` | Redux |
 | Challenge progress & streaks | `ChallengeEngine.tsx` | `localStorage` (`"css-master-v2"`) |
-| Certificate unlock check | `learning/page.tsx` | `localStorage` read-only |
+| Certificate unlock + score | `learning/page.tsx` | `localStorage` read-only |
 | Code output format selection | `studio/page.tsx` | Local `useState` |
 | Sandbox controls (learning) | `FlexboxLearning.tsx`, `GridLearning.tsx` | Local `useState` |
-| Learn guide demo state | `FlexLearn.tsx`, `GridLearn.tsx` | Local `useState` per section |
+| Learn guide sidebar active section | `FlexLearn.tsx`, `GridLearn.tsx` | Local `useState` + `IntersectionObserver` |
 
 **Rule:** Only move state to Redux when it needs to be shared across more than one component subtree. Everything else stays local.
 
@@ -191,7 +191,7 @@ src/
 │   ├── page.tsx                Landing page — "use client" (animations)
 │   ├── learning/page.tsx       Learning page — "use client"
 │   │                           Modes: learn | sandbox | challenge
-│   │                           Certificate banner when all levels complete
+│   │                           Certificate: always visible; locked/unlocked by progress
 │   └── studio/page.tsx         Studio page — "use client"
 │
 ├── components/
@@ -214,8 +214,12 @@ src/
 │   │   │                       progress dots, completion screen, streaks
 │   │   ├── FlexLearn.tsx       Flexbox visual learning guide (Learn tab)
 │   │   │                       12 sections, interactive demos, static value cards
+│   │   │                       Sticky sidebar (desktop) / pill nav (mobile)
+│   │   │                       IntersectionObserver tracks active section
 │   │   ├── GridLearn.tsx       CSS Grid visual learning guide (Learn tab)
 │   │   │                       12 sections, interactive demos, static value cards
+│   │   │                       Sticky sidebar (desktop) / pill nav (mobile)
+│   │   │                       IntersectionObserver tracks active section
 │   │   ├── FlexboxLearning.tsx Flexbox sandbox (pure local state)
 │   │   └── GridLearning.tsx    Grid sandbox (pure local state)
 │   │
@@ -269,7 +273,7 @@ src/
     ├── codeGenerator.ts        Pure functions: generateFlexboxCode,
     │                           generateGridCode, generatePositionCode
     ├── certificate.ts          Canvas-based certificate PNG generator
-    │                           No external dependencies — browser Canvas 2D API only
+    │                           Accepts name + optional score; 800×600 px canvas
     └── getRandomColor.ts       Returns a pastel hex from a fixed palette
 ```
 
@@ -336,20 +340,23 @@ learning/page.tsx mounts
 useEffect → localStorage.getItem("css-master-v2")
   │
   ▼
-Parse → check levels object has all 6 keys:
-  ["flexbox-beginner", "flexbox-intermediate", "flexbox-advanced",
-   "grid-beginner",    "grid-intermediate",    "grid-advanced"]
+Parse → count completed levels → setCompletedCount(n)   // 0–6
+       → check all 6 keys present → setAllComplete(bool)
+       → sum bestCorrect / totalChallenges → setScore({ correct, total })
   │
-  ├─ All present → setAllComplete(true) → CertificateBanner renders
-  └─ Missing any → banner stays hidden
+  ├─ allComplete = false → locked certificate card (dashed border, lock icon,
+  │                         N/6 progress dots, "Complete all 6 levels" message)
+  └─ allComplete = true  → gradient card with name input + Download button
 
-User clicks "Download Certificate"
+User fills in name, clicks "Download Certificate"
   │
   ▼
-downloadCertificate() [utils/certificate.ts]
-  ├─ createElement("canvas") 800×560
-  ├─ drawCertificate(ctx) — pure Canvas 2D drawing
-  └─ canvas.toDataURL("image/png") → <a download> click → PNG saved
+downloadCertificate({ name, score }) [utils/certificate.ts]
+  ├─ createElement("canvas") 800×600
+  ├─ drawCertificate(ctx, { name, score }) — pure Canvas 2D drawing
+  │     ├─ Renders "Presented to [name]"
+  │     └─ Renders "with a score of X/Y (Z%)" when score is provided
+  └─ canvas.toDataURL("image/png") → <a download="layout-lab-certificate.png"> click → PNG saved
 ```
 
 ---
@@ -494,7 +501,7 @@ State inside the engine (all local, nothing in Redux):
 
 ### Overview
 
-`FlexLearn.tsx` and `GridLearn.tsx` are **read-only, fully self-contained** learning guides. They use only local `useState` — no Redux, no `localStorage`. Each file is structured as a list of `<Sec>` sections with a horizontal table-of-contents nav at the top.
+`FlexLearn.tsx` and `GridLearn.tsx` are **read-only, fully self-contained** learning guides. They use local `useState` and `useEffect` — no Redux, no `localStorage`. Each file is structured as a list of `<Sec>` sections with a sticky sidebar for navigation (desktop) or a horizontal pill nav (mobile).
 
 ### Pattern: `InteractiveDemo`
 
@@ -528,16 +535,38 @@ Section wrapper that:
 1. Provides an `id` attribute for anchor navigation (prefixed `flex-` or `grid-`)
 2. Renders a `<Badge>` with the property name
 3. Renders the title and description
-4. Adds `scroll-mt-4` so the header is not hidden under the sticky tab bar
+4. Adds `scroll-mt-20` (80px) so the header clears the fixed navbar on anchor-link jumps
 
-### Table of Contents
+### Navigation — Sticky Sidebar
 
-Each file has a `TOC` array of `{ id, label }` objects rendered as anchor links. The `href` is `#flex-${id}` or `#grid-${id}` — matching the `id` attribute on each `<Sec>`.
+Each file has a `TOC` array of `{ id, label }` objects. On desktop (`md+`), these render as a `w-44` sticky sidebar (`sticky top-20`) on the left, with all section content in a `flex-1 min-w-0` right column. On mobile (`< md`), the same TOC renders as a horizontal pill nav above the content.
+
+**Active section tracking:** An `IntersectionObserver` with `rootMargin: "-80px 0px -75% 0px"` observes every section heading. When a heading enters the upper ~25% of the viewport (below the fixed 64px navbar), its sidebar link gains an indigo/purple left-border accent and background highlight. The `activeId` state drives both the desktop sidebar and the mobile pill nav highlights.
+
+```typescript
+useEffect(() => {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          setActiveId(entry.target.id.slice("flex-".length)); // or "grid-"
+        }
+      }
+    },
+    { rootMargin: "-80px 0px -75% 0px", threshold: 0 }
+  );
+  TOC.forEach(({ id }) => {
+    const el = document.getElementById(`flex-${id}`);
+    if (el) observer.observe(el);
+  });
+  return () => observer.disconnect();
+}, []);
+```
 
 ### Adding a new property section
 
-1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array.
-2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block in the JSX.
+1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array — it appears in the sidebar and mobile nav automatically.
+2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block inside the `<div className="flex-1 min-w-0 space-y-8">` content column.
 3. Inside: use `<InteractiveDemo>` for clickable demo, `<ValCard>` grid for static comparisons, `<CodeBlock>` for the code example.
 4. No other file needs to change.
 
@@ -550,20 +579,29 @@ Each file has a `TOC` array of `{ id, label }` objects rendered as anchor links.
 Pure browser utility — no React, no external dependencies. Uses the native **Canvas 2D API**.
 
 ```typescript
-export function downloadCertificate(): void
+interface CertificateOptions {
+  name: string;                                    // printed on the certificate
+  score?: { correct: number; total: number };      // optional score line
+}
+
+export function downloadCertificate(opts: CertificateOptions): void
 ```
 
-Internally it calls `drawCertificate(ctx: CanvasRenderingContext2D)` which is a module-level function (not a closure) to avoid TypeScript's null-narrowing limitations with nested functions.
+Internally calls `drawCertificate(ctx, opts)`. The downloaded file is named `layout-lab-certificate.png`.
 
-### Canvas layout (800 × 560 px)
+### Canvas layout (800 × 600 px)
 
 ```
 ┌──────────────── gradient bar ─────────────────┐
 │                                               │
-│  ⌐ corner    CSS MASTER           corner ¬   │
+│  ⌐ corner    LAYOUT LAB           corner ¬   │
 │              Certificate of Completion        │
 │          ──────── gradient rule ────────      │
-│          This certifies the successful...     │
+│                  Presented to                 │
+│               [ Recipient Name ]              │
+│       with a score of X/Y (Z%)  ← optional   │
+│          ──────── thin rule ────────          │
+│           for successfully completing         │
 │              All CSS Layout Challenges        │
 │          Flexbox · CSS Grid · Beginner...     │
 │                Awarded on <date>              │
@@ -571,7 +609,7 @@ Internally it calls `drawCertificate(ctx: CanvasRenderingContext2D)` which is a 
 │                    │ ★  │  ← radial gradient  │
 │                    │CERT│     seal            │
 │                    ╰────╯                     │
-│                  cssmaster.dev                │
+│                  layoutlab.dev                │
 └──────────────── gradient bar ─────────────────┘
 ```
 
@@ -585,10 +623,18 @@ const ALL_LEVEL_KEYS = [
 
 // On mount + on storage events:
 const levels = JSON.parse(localStorage.getItem("css-master-v2")).levels ?? {};
-const allComplete = ALL_LEVEL_KEYS.every((k) => k in levels);
+const completedCount = ALL_LEVEL_KEYS.filter((k) => k in levels).length; // 0–6
+const allComplete    = completedCount === ALL_LEVEL_KEYS.length;
+
+// Score computation (passed to the certificate):
+let correct = 0, total = 0;
+for (const key of ALL_LEVEL_KEYS) {
+  const rec = levels[key];          // LevelRecord | undefined
+  if (rec) { correct += rec.bestCorrect; total += rec.totalChallenges; }
+}
 ```
 
-`allComplete = true` when every one of the 6 level keys has been attempted at least once (any score). The `storage` event listener keeps the banner in sync if the user completes a level in a different tab.
+`allComplete = true` when all 6 keys are present (any score). The certificate section is **always rendered**: locked (greyed, dashed border, lock icon, N/6 progress dots) until `allComplete`, then unlocked with a gradient card, name input, and a Download button that calls `downloadCertificate({ name, score })`.
 
 ---
 
@@ -672,7 +718,7 @@ For the Flexbox generator, `generateNestedItems` is a recursive helper that walk
 | Route | Server/Client | Key state |
 |---|---|---|
 | `/` | `"use client"` (for animations) | `selectedLayout`, `progress`, `isVisible` |
-| `/learning` | `"use client"` | `category`, `mode` (`"learn" \| "sandbox" \| "challenge"`), `allComplete` |
+| `/learning` | `"use client"` | `category`, `mode` (`"learn" \| "sandbox" \| "challenge"`), `allComplete`, `completedCount`, `score`, `userName` |
 | `/studio` | `"use client"` | `selectedLayout`, `outputFormat`, `generatedCode`, `copiedState` |
 
 The `/learning` page starts in `"learn"` mode so first-time users land on the reading guide. `mode` is local state — it resets on navigation away and back.
@@ -721,13 +767,13 @@ className={[
 ### Add a new learn section to FlexLearn or GridLearn
 
 1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array near the top of the file.
-2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block in the JSX.
+2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block inside the `<div className="flex-1 min-w-0 space-y-8">` content column.
 3. Inside the section, add one of:
    - `<InteractiveDemo values={[...]} initial={...} render={v => ({...})} cssLine={v => ...} />` — for a clickable live demo
    - A `<div className="grid ...">` of `<ValCard>` components — for a static side-by-side comparison
    - Both — interactive demo first, then a static grid of all values
 4. End the section with `<CodeBlock code={`...`} />`.
-5. No other file needs to change.
+5. No other file needs to change. The new section appears in the sidebar automatically.
 
 ### Add a new output format (e.g., "styled-components")
 
@@ -769,5 +815,4 @@ Currently Studio state resets on page refresh. To persist Redux state:
 | **ResizeObserver** | `CodeBlock` uses `setTimeout` for measurements | Replace with `ResizeObserver` for more accurate overflow detection |
 | **Error boundaries** | None | Wrap `FlexStudio` and `GridStudio` in an `ErrorBoundary` to prevent full-page crashes |
 | **Accessibility** | Drag-and-drop is mouse-only | Implement keyboard-based reordering with arrow keys in `FlexDisplay` |
-| **Learn guide animations** | CSS transitions only (no scroll-triggered effects) | Add Intersection Observer to animate sections into view as the user scrolls |
-| **Certificate name field** | Certificate prints generic text, no user name | Add an optional name input before download |
+| **Learn guide animations** | Section content is static after load | Add scroll-triggered entry animations (translate-y + opacity fade) to individual `ValCard` components |
