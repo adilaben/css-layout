@@ -206,7 +206,7 @@ const Home = () => {
                       <div className="w-3 h-3 rounded-full bg-green-400"></div>
                     </div>
                     <div className="flex-grow text-sm font-medium text-gray-600">
-                      CSS Master: Layout Studio
+                      Layout Lab: Layout Studio
                     </div>
                     {/* Added loading progress indicator */}
                     <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">

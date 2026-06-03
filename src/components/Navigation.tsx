@@ -54,7 +54,7 @@ const Navigation = () => {
             >
               <Layout className="w-6 h-6" />
             </div>
-            <span>CSS Master</span>
+            <span>Layout Lab</span>
           </Link>
 
           {/* Mobile Menu Button */}

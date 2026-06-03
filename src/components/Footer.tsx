@@ -15,7 +15,7 @@ const Footer: React.FC = () => {
               href="/"
               className="font-bold text-sm bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600"
             >
-              CSS Master
+              Layout Lab
             </Link>
             <div className="text-sm text-gray-600">
               © {currentYear} All rights reserved.

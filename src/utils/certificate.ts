@@ -1,5 +1,5 @@
 const W = 800;
-const H = 560;
+const H = 600;
 
 function hGrad(ctx: CanvasRenderingContext2D): CanvasGradient {
   const g = ctx.createLinearGradient(0, 0, W, 0);
@@ -16,7 +16,13 @@ function corner(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number,
   ctx.stroke();
 }
 
-function drawCertificate(ctx: CanvasRenderingContext2D): void {
+interface CertificateOptions {
+  name: string;
+  score?: { correct: number; total: number };
+}
+
+function drawCertificate(ctx: CanvasRenderingContext2D, opts: CertificateOptions): void {
+  const { name, score } = opts;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
 
@@ -50,30 +56,58 @@ function drawCertificate(ctx: CanvasRenderingContext2D): void {
 
   // Title
   ctx.fillStyle = "#4f46e5";
-  ctx.font = "bold 52px Georgia, 'Times New Roman', serif";
-  ctx.fillText("CSS MASTER", W / 2, 98);
+  ctx.font = "bold 48px Georgia, 'Times New Roman', serif";
+  ctx.fillText("LAYOUT LAB", W / 2, 90);
 
   // Subtitle
   ctx.fillStyle = "#7c3aed";
   ctx.font = "italic 20px Georgia, 'Times New Roman', serif";
-  ctx.fillText("Certificate of Completion", W / 2, 142);
+  ctx.fillText("Certificate of Completion", W / 2, 132);
 
   // Divider
   ctx.fillStyle = hGrad(ctx);
-  ctx.fillRect(180, 163, 440, 2);
+  ctx.fillRect(180, 152, 440, 2);
+
+  // "Presented to"
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "14px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Presented to", W / 2, 178);
+
+  // Recipient name
+  ctx.fillStyle = "#111827";
+  ctx.font = "bold 32px Georgia, 'Times New Roman', serif";
+  ctx.fillText(name || "CSS Developer", W / 2, 218);
+
+  // Score line (if provided)
+  if (score) {
+    const pct = Math.round((score.correct / score.total) * 100);
+    ctx.fillStyle = "#6366f1";
+    ctx.font = "italic 15px Georgia, 'Times New Roman', serif";
+    ctx.fillText(
+      `with a score of ${score.correct}/${score.total} (${pct}%)`,
+      W / 2,
+      250
+    );
+  }
+
+  // Second divider
+  ctx.fillStyle = "#e5e7eb";
+  ctx.fillRect(180, score ? 270 : 242, 440, 1);
+
+  const bodyY = score ? 298 : 270;
 
   // Body text
   ctx.fillStyle = "#6b7280";
-  ctx.font = "16px Georgia, 'Times New Roman', serif";
-  ctx.fillText("This certifies the successful completion of", W / 2, 198);
+  ctx.font = "15px Georgia, 'Times New Roman', serif";
+  ctx.fillText("for successfully completing", W / 2, bodyY);
 
   ctx.fillStyle = "#111827";
-  ctx.font = "bold 26px Georgia, 'Times New Roman', serif";
-  ctx.fillText("All CSS Layout Challenges", W / 2, 238);
+  ctx.font = "bold 24px Georgia, 'Times New Roman', serif";
+  ctx.fillText("All CSS Layout Challenges", W / 2, bodyY + 34);
 
   ctx.fillStyle = "#4b5563";
-  ctx.font = "15px Georgia, 'Times New Roman', serif";
-  ctx.fillText("Flexbox  ·  CSS Grid   ·   Beginner to Advanced", W / 2, 272);
+  ctx.font = "14px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Flexbox  ·  CSS Grid   ·   Beginner to Advanced", W / 2, bodyY + 64);
 
   // Date
   const date = new Date().toLocaleDateString("en-US", {
@@ -82,13 +116,15 @@ function drawCertificate(ctx: CanvasRenderingContext2D): void {
     day: "numeric",
   });
   ctx.fillStyle = "#9ca3af";
-  ctx.font = "14px Georgia, 'Times New Roman', serif";
-  ctx.fillText(`Awarded on ${date}`, W / 2, 308);
+  ctx.font = "13px Georgia, 'Times New Roman', serif";
+  ctx.fillText(`Awarded on ${date}`, W / 2, bodyY + 94);
+
+  // Seal position
+  const cx = W / 2;
+  const cy = bodyY + 160;
+  const r = 48;
 
   // Seal glow
-  const cx = W / 2;
-  const cy = 405;
-  const r = 50;
   const glow = ctx.createRadialGradient(cx, cy, r - 8, cx, cy, r + 24);
   glow.addColorStop(0, "rgba(99,102,241,0.18)");
   glow.addColorStop(1, "rgba(99,102,241,0)");
@@ -115,28 +151,28 @@ function drawCertificate(ctx: CanvasRenderingContext2D): void {
 
   // Seal text
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 26px Arial, sans-serif";
+  ctx.font = "bold 24px Arial, sans-serif";
   ctx.fillText("★", cx, cy - 10);
-  ctx.font = "bold 10px Arial, sans-serif";
-  ctx.fillText("CERTIFIED", cx, cy + 12);
-  ctx.font = "9px Arial, sans-serif";
-  ctx.fillText("CSS MASTER", cx, cy + 27);
+  ctx.font = "bold 9px Arial, sans-serif";
+  ctx.fillText("CERTIFIED", cx, cy + 11);
+  ctx.font = "8px Arial, sans-serif";
+  ctx.fillText("LAYOUT LAB", cx, cy + 25);
 
   // Footer
   ctx.fillStyle = "#d1d5db";
   ctx.font = "12px Arial, sans-serif";
-  ctx.fillText("cssmaster.dev", W / 2, H - 24);
+  ctx.fillText("layoutlab.dev", W / 2, H - 24);
 }
 
-export function downloadCertificate(): void {
+export function downloadCertificate(opts: CertificateOptions): void {
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  drawCertificate(ctx);
+  drawCertificate(ctx, opts);
   const link = document.createElement("a");
-  link.download = "css-master-certificate.png";
+  link.download = "layout-lab-certificate.png";
   link.href = canvas.toDataURL("image/png");
   link.click();
 }

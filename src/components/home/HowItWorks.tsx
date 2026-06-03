@@ -99,7 +99,7 @@ const HowItWorks = () => {
           Simple Process
         </p>
         <h2 className="text-3xl md:text-4xl font-bold mt-2">
-          How CSS Master Works
+          How Layout Lab Works
         </h2>
         <div className="h-1 w-24 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mx-auto mt-4"></div>
         <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">

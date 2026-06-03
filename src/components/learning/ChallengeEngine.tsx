@@ -148,7 +148,7 @@ function buildShareText(
   const pct = Math.round((correct / total) * 100);
   const medal = pct === 100 ? "🏆" : pct >= 75 ? "🎯" : pct >= 50 ? "📚" : "💪";
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  return `${medal} I scored ${correct}/${total} (${pct}%) on the CSS Master ${cap(category)} ${cap(difficulty)} challenge!\n\nTest your CSS layout skills 👇\n#CSS #WebDev #Frontend #CSSMaster`;
+  return `${medal} I scored ${correct}/${total} (${pct}%) on the Layout Lab ${cap(category)} ${cap(difficulty)} challenge!\n\nTest your CSS layout skills 👇\n#CSS #WebDev #Frontend #LayoutLab`;
 }
 
 // ─────────────────────────────────────────────
@@ -276,7 +276,7 @@ const ShareButtons: React.FC<{
   const nativeShare = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "CSS Master Challenge", text: shareText, url: siteUrl });
+        await navigator.share({ title: "Layout Lab Challenge", text: shareText, url: siteUrl });
       } catch {
         // user cancelled
       }

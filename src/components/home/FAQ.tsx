@@ -21,27 +21,27 @@ const faqData: Record<string, FaqItem[]> = {
   general: [
     {
       id: "faq1",
-      question: "What is CSS Master and how does it work?",
+      question: "What is Layout Lab and how does it work?",
       answer:
-        "CSS Master is a free interactive platform designed to help you learn and master CSS layouts through fun challenges and a visual studio. You can choose between Learning Mode to test your skills with interactive exercises or Layout Studio to visually design and instantly generate code.",
+        "Layout Lab is a free interactive platform designed to help you master CSS Flexbox & Grid through fun challenges and a visual studio. You can choose between Learning Mode to test your skills with interactive exercises or Layout Studio to visually design and instantly generate code.",
     },
     {
       id: "faq2",
-      question: "Is CSS Master suitable for beginners?",
+      question: "Is Layout Lab suitable for beginners?",
       answer:
-        "Absolutely! CSS Master is designed for users of all skill levels. Beginners can start with fundamental concepts and progress at their own pace, while advanced users can challenge themselves with complex layouts and designs.",
+        "Absolutely! Layout Lab is designed for users of all skill levels. Beginners can start with fundamental Flexbox & Grid concepts and progress at their own pace, while advanced users can challenge themselves with complex layouts.",
     },
     {
       id: "faq3",
-      question: "Do I need to create an account to use CSS Master?",
+      question: "Do I need to create an account to use Layout Lab?",
       answer:
-        "No account is needed! CSS Master is completely free to use with no login required. Simply visit the website and start learning or designing immediately.",
+        "No account is needed! Layout Lab is completely free to use with no login required. Simply visit the website and start learning or designing immediately.",
     },
     {
       id: "faq4",
       question: "Which browsers are supported?",
       answer:
-        "CSS Master works best in modern browsers like Chrome, Firefox, Safari, and Edge. For the optimal experience, we recommend using the latest version of your preferred browser.",
+        "Layout Lab works best in modern browsers like Chrome, Firefox, Safari, and Edge. For the optimal experience, we recommend using the latest version of your preferred browser.",
     },
   ],
   learning: [
@@ -119,7 +119,7 @@ const FAQ: React.FC = () => {
         </h2>
         <div className="h-1 w-24 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mx-auto mt-4"></div>
         <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
-          Find answers to common questions about CSS Master
+          Find answers to common questions about Layout Lab
         </p>
       </div>
 
