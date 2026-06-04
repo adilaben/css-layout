@@ -35,7 +35,6 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      {/* eslint-disable-next-line @next/next/no-before-interactive-script-component */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

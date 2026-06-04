@@ -102,7 +102,7 @@ function InteractiveGridDemo<T extends string>({
         {children ? children(active) : Array.from({ length: count }, (_, i) => <Box key={i} n={i + 1} />)}
       </div>
       <p className="text-xs font-mono text-gray-500">
-        <span className="text-gray-600 dark:text-gray-400">/* live: */</span>{" "}
+        <span className="text-gray-600 dark:text-gray-400">live:</span>{" "}
         <span className="text-violet-600 dark:text-violet-400 font-bold">{cssLine(active)}</span>
       </p>
     </div>
