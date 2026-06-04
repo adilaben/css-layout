@@ -6,9 +6,9 @@ import ReduxProvider from "@/components/providers/ReduxProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "CSS Master",
-  description: "Master CSS Layouts with Interactive Learning",
-  keywords: "CSS, tailwind, HTML, layout, flexbox, grid, positioning, learning, web development",
+  title: "Layout Lab",
+  description: "Master CSS Flexbox & Grid with Interactive Challenges",
+  keywords: "CSS, flexbox, grid, layout, tailwind, HTML, learning, web development, Layout Lab",
   authors: [{ name: "Aâdila BENDAHOU" }],
 };
 

@@ -41,7 +41,7 @@ const Footer: React.FC = () => {
 
           {/* Center */}
           <p className="text-xs text-slate-500 dark:text-slate-500 order-last md:order-none">
-            © {year} CSS Master — Made with care by{" "}
+            © {year} Layout Lab — Made with care by{" "}
             <Link
               href="https://adilaben.com"
               className="text-sky-600 dark:text-sky-400 hover:underline font-medium"

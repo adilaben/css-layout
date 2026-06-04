@@ -156,7 +156,7 @@ const Home = () => {
                       <div className="w-3 h-3 rounded-full bg-amber-400" />
                       <div className="w-3 h-3 rounded-full bg-emerald-400" />
                     </div>
-                    <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">CSS Master — Layout Studio</span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">Layout Lab — Layout Studio</span>
                     <div className="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                       <div className="h-full bg-sky-500 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
                     </div>

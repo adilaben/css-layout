@@ -100,7 +100,7 @@ const HowItWorks = () => {
             Simple Process
           </p>
           <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-            How CSS Master Works
+            How Layout Lab Works
           </h2>
           <div className="h-1 w-16 bg-sky-500 rounded-full mx-auto mt-4" />
           <p className="mt-4 text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">

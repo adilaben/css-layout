@@ -8,10 +8,10 @@ interface FaqCategory { key: string; label: string; }
 
 const faqData: Record<string, FaqItem[]> = {
   general: [
-    { id: "faq1", question: "What is CSS Master and how does it work?", answer: "CSS Master is a free interactive platform to learn and master CSS layouts through a guided reading experience, hands-on sandbox, visual challenges, and a drag-and-drop Layout Studio. No account required." },
-    { id: "faq2", question: "Is CSS Master suitable for beginners?", answer: "Absolutely. Start with the Learn tab to read every property explained with live demos, then practice in the Sandbox, then test yourself with the challenges. Beginners and experienced developers both benefit." },
-    { id: "faq3", question: "Do I need to create an account?", answer: "No account is needed. CSS Master is completely free with no login required. Your challenge progress is saved automatically in your browser's localStorage." },
-    { id: "faq4", question: "Which browsers are supported?", answer: "CSS Master works best in modern browsers — Chrome, Firefox, Safari, and Edge. We recommend using the latest version for the best experience." },
+    { id: "faq1", question: "What is Layout Lab and how does it work?", answer: "Layout Lab is a free interactive platform to learn and master CSS layouts through a guided reading experience, hands-on sandbox, visual challenges, and a drag-and-drop Layout Studio. No account required." },
+    { id: "faq2", question: "Is Layout Lab suitable for beginners?", answer: "Absolutely. Start with the Learn tab to read every property explained with live demos, then practice in the Sandbox, then test yourself with the challenges. Beginners and experienced developers both benefit." },
+    { id: "faq3", question: "Do I need to create an account?", answer: "No account is needed. Layout Lab is completely free with no login required. Your challenge progress is saved automatically in your browser's localStorage." },
+    { id: "faq4", question: "Which browsers are supported?", answer: "Layout Lab works best in modern browsers — Chrome, Firefox, Safari, and Edge. We recommend using the latest version for the best experience." },
   ],
   learning: [
     { id: "learning1", question: "What does the Learn tab cover?", answer: "The Learn tab is a comprehensive visual reference: 12 Flexbox sections and 12 CSS Grid sections. Each property is explained with text, an interactive live demo where you click values to see them applied, static value comparison cards, and a copy-ready code example." },
@@ -48,7 +48,7 @@ const FAQ: React.FC = () => {
           </h2>
           <div className="h-1 w-16 bg-sky-500 rounded-full mx-auto mt-4" />
           <p className="mt-4 text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
-            Find answers to common questions about CSS Master.
+            Find answers to common questions about Layout Lab.
           </p>
         </div>
 

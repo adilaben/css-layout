@@ -46,12 +46,12 @@ const Navigation = () => {
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group" aria-label="CSS Master home">
+        <Link href="/" className="flex items-center gap-2 group" aria-label="Layout Lab home">
           <div className="w-7 h-7 rounded-lg bg-sky-500 flex items-center justify-center shadow-sm group-hover:bg-sky-600 transition-colors">
             <Layers className="w-4 h-4 text-white" strokeWidth={2.5} />
           </div>
           <span className="font-bold text-slate-900 dark:text-white tracking-tight">
-            CSS<span className="text-sky-500"> Master</span>
+            Layout<span className="text-sky-500"> Lab</span>
           </span>
         </Link>
 

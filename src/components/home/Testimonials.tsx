@@ -15,7 +15,7 @@ const testimonials: Testimonial[] = [
   {
     name: "Jamie Davis",
     role: "Frontend Developer",
-    text: "Before CSS Master, I struggled with complex layouts. The interactive challenges helped me understand flexbox and grid in a way documentation never could. Now I build responsive layouts without guessing.",
+    text: "Before Layout Lab, I struggled with complex layouts. The interactive challenges helped me understand flexbox and grid in a way documentation never could. Now I build responsive layouts without guessing.",
     initials: "JD",
     avatarClass: "bg-gradient-to-br from-sky-400 to-cyan-500",
     quoteIconBg: "bg-sky-100 dark:bg-sky-900/50",
@@ -33,7 +33,7 @@ const testimonials: Testimonial[] = [
   {
     name: "Michael Rodriguez",
     role: "Web Development Instructor",
-    text: "I use CSS Master to teach my students. The interactive challenges keep them engaged, and the guided learning flow — read, then practice, then challenge — has drastically improved retention of CSS concepts.",
+    text: "I use Layout Lab to teach my students. The interactive challenges keep them engaged, and the guided learning flow — read, then practice, then challenge — has drastically improved retention of CSS concepts.",
     initials: "MR",
     avatarClass: "bg-gradient-to-br from-amber-400 to-orange-500",
     quoteIconBg: "bg-amber-100 dark:bg-amber-900/50",

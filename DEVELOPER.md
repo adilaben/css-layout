@@ -1,4 +1,4 @@
-# Developer Guide — CSS Master
+# Developer Guide — Layout Lab
 
 This document covers everything a developer needs to understand the codebase, extend it safely, and reason about the architecture.
 
@@ -40,13 +40,14 @@ The app is **fully client-side** after the initial static render — no API rout
 | Concern | Location | State type |
 |---|---|---|
 | Navigation, scroll effects | `Navigation.tsx` | Local `useState` |
+| Dark mode preference | `ThemeProvider.tsx` | `localStorage` (`"cssmaster-theme"`) |
 | Studio flex properties | `store/flex/flexSlice.ts` | Redux |
 | Studio grid properties | `store/grid/gridSlice.ts` | Redux |
 | Challenge progress & streaks | `ChallengeEngine.tsx` | `localStorage` (`"css-master-v2"`) |
-| Certificate unlock check | `learning/page.tsx` | `localStorage` read-only |
+| Certificate unlock + score | `learning/page.tsx` | `localStorage` read-only |
 | Code output format selection | `studio/page.tsx` | Local `useState` |
 | Sandbox controls (learning) | `FlexboxLearning.tsx`, `GridLearning.tsx` | Local `useState` |
-| Learn guide demo state | `FlexLearn.tsx`, `GridLearn.tsx` | Local `useState` per section |
+| Learn guide sidebar active section | `FlexLearn.tsx`, `GridLearn.tsx` | Local `useState` + `IntersectionObserver` |
 
 **Rule:** Only move state to Redux when it needs to be shared across more than one component subtree. Everything else stays local.
 
@@ -70,8 +71,7 @@ The most complex piece. Manages:
 
 ```typescript
 interface FlexState {
-  // Visual container properties
-  items: FlexContainer[];       // tree of flex items (can be nested containers)
+  items: FlexContainer[];
   flexDirection: FlexDirection;
   justifyContent: JustifyContent;
   alignItems: AlignItems;
@@ -79,78 +79,42 @@ interface FlexState {
   flexWrap: FlexWrap;
   gap: number;
   padding: number;
-
-  // Interaction state
-  selectedContainerId: string | null;  // which sub-container is being edited
+  selectedContainerId: string | null;
   draggedItemId: string | null;
   targetItemId: string | null;
   isDragging: boolean;
   nextItemNumber: number;
-
-  // Undo/redo (max 50 entries each)
-  past: FlexSnapshot[];
-  future: FlexSnapshot[];
-}
-```
-
-**`FlexSnapshot`** is the serializable subset of state used for history — only the visual properties, no interaction state:
-
-```typescript
-interface FlexSnapshot {
-  items: FlexContainer[];
-  flexDirection, justifyContent, alignItems,
-  alignContent, flexWrap, gap, padding
+  past: FlexSnapshot[];    // undo history (max 50)
+  future: FlexSnapshot[];  // redo stack (max 50)
 }
 ```
 
 **History pattern:** `pushHistory(state)` is called at the top of any mutating reducer. It pushes the current snapshot to `past[]` and clears `future[]`. Undo pops from `past`, Redo pops from `future`.
 
-**Nested item tree:** `FlexContainer` can contain `childItems: FlexContainer[]`. The tree depth is capped at 2 sub-levels by the `toggleGroup` reducer. Pure helper functions (`findItemById`, `updateNestedProperty`, etc.) operate on draft arrays — safe to call inside Immer-wrapped reducers.
-
-**`findItemById` is exported** from the slice so it can be reused in selectors and components without duplicating the traversal logic.
+**Nested item tree:** `FlexContainer` can contain `childItems: FlexContainer[]`. The tree depth is capped at 2 sub-levels by the `toggleGroup` reducer. Pure helper functions (`findItemById`, `updateNestedProperty`, etc.) operate on draft arrays — safe inside Immer-wrapped reducers.
 
 ### Grid slice (`store/grid/gridSlice.ts`)
 
-Simpler structure:
-
 ```typescript
 interface GridState {
-  config: GridConfig;           // cols, rows, colGap, rowGap, padding
-  grid: boolean[][];            // true = cell is occupied by a zone
-  zones: Zone[];                // list of defined grid areas
-  selected: GridPosition | null;       // drag start cell
+  config: GridConfig;
+  grid: boolean[][];
+  zones: Zone[];
+  selected: GridPosition | null;
   lastSelected: GridPosition | undefined;
   currentSelection: (Zone & { current: true }) | null;
-  lastClickTime: number;        // for double-click detection
+  lastClickTime: number;  // for double-click detection — must come from payload, not Date.now()
 }
 ```
-
-**Important:** The `mouseDown` reducer receives `currentTime: number` in its payload (passed from the hook) because reducers must be pure — they cannot call `Date.now()` themselves.
 
 ### Custom hooks — the Redux boundary
 
 Components **never import from the store directly**. They use the two custom hooks:
 
 ```typescript
-// src/hooks/useFlexStudio.ts
-const {
-  items, flexDirection, ...,          // state
-  activeFlexDirection, ...,           // derived (active container or root)
-  setFlexDirection, handleAddItem, ..., // dispatch wrappers
-  findItemById,                        // pure helper re-exported
-} = useFlexStudio();
-
-// src/hooks/useGridStudio.ts
-const {
-  cols, rows, ...,
-  handleGridChange, handleMouseDown, ...
-} = useGridStudio();
+const { items, flexDirection, ..., setFlexDirection, handleAddItem, ... } = useFlexStudio();
+const { cols, rows, ..., handleGridChange, handleMouseDown, ... } = useGridStudio();
 ```
-
-This isolation means:
-- Components have zero knowledge of Redux.
-- The state source can change (e.g., add persistence) without touching any component.
-- The hooks are the single place where `dispatch` is called.
 
 ### Typed hooks
 
@@ -163,114 +127,78 @@ export const useAppSelector = <T>(selector: (state: RootState) => T): T =>
 
 Always import these instead of the plain React-Redux versions.
 
-### Selectors (`store/flex/flexSelectors.ts`, `store/grid/gridSelectors.ts`)
-
-```typescript
-// Most important: active container properties
-export const selectActiveContainerProps = createSelector(
-  [selectFlexState, selectFlexItems, selectSelectedContainerId],
-  (flexState, items, selectedId) => {
-    // Returns selected sub-container's flex props, or root props if nothing selected
-  }
-);
-```
-
-Use `createSelector` from RTK (re-exported from `@reduxjs/toolkit`) whenever a selector derives data. Plain property accessors don't need memoization.
-
 ---
 
 ## 3. Folder Structure Deep Dive
 
 ```
 src/
-├── app/                        NEXT.JS APP ROUTER
+├── app/
 │   ├── globals.css             Tailwind directives + custom keyframes
-│   ├── style.css               Grid studio CSS classes (cell, selected, current)
+│   ├── style.css               Grid studio cell styles (can't be expressed in Tailwind)
 │   ├── layout.tsx              Root layout — server component
-│   │                           Wraps children in ReduxProvider
-│   ├── page.tsx                Landing page — "use client" (animations)
+│   │                           ThemeProvider wraps everything; blocking inline script
+│   │                           sets dark class before React hydrates (no FOUC)
+│   ├── page.tsx                Landing page — "use client"
 │   ├── learning/page.tsx       Learning page — "use client"
 │   │                           Modes: learn | sandbox | challenge
-│   │                           Certificate banner when all levels complete
+│   │                           Certificate: always visible; locked/unlocked by progress
 │   └── studio/page.tsx         Studio page — "use client"
 │
 ├── components/
 │   ├── providers/
-│   │   └── ReduxProvider.tsx   "use client" wrapper — needed because layout.tsx
-│   │                           is a server component and <Provider> needs client
-│   ├── CodeBlock.tsx           Syntax-highlighted code display with copy, collapse,
-│   │                           light/dark toggle, line numbers
-│   ├── Navigation.tsx          Sticky nav with scroll-aware styling
+│   │   ├── ReduxProvider.tsx   "use client" wrapper for Redux <Provider>
+│   │   └── ThemeProvider.tsx   Dark mode context; reads/writes "cssmaster-theme" in localStorage
+│   ├── Navigation.tsx          Sticky nav (sky accent, dark-mode toggle button)
 │   ├── Footer.tsx
 │   │
 │   ├── home/                   Stateless landing page sections
 │   │   ├── CTA.tsx
 │   │   ├── FAQ.tsx
-│   │   ├── HowItWorks.tsx      Tab between Learning / Studio explanations
+│   │   ├── HowItWorks.tsx
 │   │   └── Testimonials.tsx
 │   │
 │   ├── learning/
-│   │   ├── ChallengeEngine.tsx The quiz: question card, answer options, feedback,
-│   │   │                       progress dots, completion screen, streaks
-│   │   ├── FlexLearn.tsx       Flexbox visual learning guide (Learn tab)
-│   │   │                       12 sections, interactive demos, static value cards
-│   │   ├── GridLearn.tsx       CSS Grid visual learning guide (Learn tab)
-│   │   │                       12 sections, interactive demos, static value cards
-│   │   ├── FlexboxLearning.tsx Flexbox sandbox (pure local state)
-│   │   └── GridLearning.tsx    Grid sandbox (pure local state)
+│   │   ├── ChallengeEngine.tsx The quiz engine
+│   │   ├── FlexLearn.tsx       Flexbox visual guide
+│   │   │                       12 Sec sections, sky color palette
+│   │   │                       Sticky sidebar (md+) / pill nav (mobile)
+│   │   │                       IntersectionObserver tracks active section
+│   │   ├── GridLearn.tsx       CSS Grid visual guide
+│   │   │                       12 Sec sections, violet color palette
+│   │   │                       Sticky sidebar (md+) / pill nav (mobile)
+│   │   │                       IntersectionObserver tracks active section
+│   │   ├── FlexboxLearning.tsx Flexbox sandbox (local state)
+│   │   └── GridLearning.tsx    Grid sandbox (local state)
 │   │
 │   └── studio/
-│       ├── CodeOutput.tsx      Right-side panel: format buttons, CodeBlock grid,
-│       │                       copy-all, download, share
-│       ├── FlexStudio.tsx      Composes FlexControls + FlexDisplay
-│       ├── GridStudio.tsx      Composes GridControls + GridDisplay
-│       ├── LayoutSelector.tsx  Tabs: Flex / Grid / Position
-│       ├── PositionStudio.tsx  dnd-kit drag canvas
-│       ├── StudioContent.tsx   Routes selectedLayout → the right studio
-│       ├── flex/
-│       │   ├── AdvancedFlexControls.tsx  (currently unused in the UI)
-│       │   ├── AlignContentControls.tsx  SVG button grid for align-content
-│       │   ├── AlignControls.tsx         SVG button grid for align-items
-│       │   ├── DirectionControls.tsx     SVG button grid for flex-direction
-│       │   ├── FlexControls.tsx          Three card panels (direction, position, spacing)
-│       │   ├── FlexDisplay.tsx           memo — the live flex canvas
-│       │   ├── FlexItem.tsx              memo — recursive item renderer
-│       │   ├── InstructionsTooltip.tsx   Hover tooltip
-│       │   ├── ItemProperties.tsx        Accordion panel (grow, shrink, basis, etc.)
-│       │   ├── SpreadControls.tsx        SVG button grid for justify-content
-│       │   └── WrapControls.tsx          SVG button grid for flex-wrap
-│       └── grid/
-│           ├── Cell.tsx                  Single grid cell (mouse events)
-│           ├── GridControls.tsx          Three card panels (structure, gap, padding)
-│           ├── GridDisplay.tsx           The interactive grid canvas
-│           ├── InstructionsTooltip.tsx
-│           └── Preview.tsx               Zone overlay preview
+│       ├── CodeOutput.tsx
+│       ├── FlexStudio.tsx
+│       ├── GridStudio.tsx
+│       ├── LayoutSelector.tsx
+│       ├── PositionStudio.tsx
+│       ├── StudioContent.tsx
+│       ├── flex/               Direction/Spread/Align/Wrap controls + FlexDisplay + FlexItem
+│       └── grid/               Cell + GridControls + GridDisplay + Preview
 │
 ├── data/
-│   └── challenges.ts           Pure data — all 30 challenge definitions
-│                               No JSX, no imports from React
+│   └── challenges.ts           30 challenge definitions — pure data, no JSX
 │
 ├── hooks/
-│   ├── useFlexStudio.ts        Redux boundary for flex studio
-│   └── useGridStudio.ts        Redux boundary for grid studio
+│   ├── useFlexStudio.ts
+│   └── useGridStudio.ts
 │
 ├── store/
-│   ├── index.ts                configureStore({ flex, grid })
-│   ├── hooks.ts                useAppDispatch, useAppSelector
-│   ├── flex/
-│   │   ├── flexSlice.ts        createSlice + pure tree helpers
-│   │   └── flexSelectors.ts    createSelector memoized selectors
-│   └── grid/
-│       ├── gridSlice.ts
-│       └── gridSelectors.ts
+│   ├── index.ts
+│   ├── hooks.ts
+│   ├── flex/ (flexSlice.ts, flexSelectors.ts)
+│   └── grid/ (gridSlice.ts, gridSelectors.ts)
 │
 └── utils/
-    ├── types.ts                Single source of truth for all TS types
-    ├── codeGenerator.ts        Pure functions: generateFlexboxCode,
-    │                           generateGridCode, generatePositionCode
-    ├── certificate.ts          Canvas-based certificate PNG generator
-    │                           No external dependencies — browser Canvas 2D API only
-    └── getRandomColor.ts       Returns a pastel hex from a fixed palette
+    ├── types.ts
+    ├── codeGenerator.ts
+    ├── certificate.ts          Canvas certificate — accepts { name, score? }; 800×600 px
+    └── getRandomColor.ts
 ```
 
 ---
@@ -280,51 +208,37 @@ src/
 ### Flex Studio — property change
 
 ```
-User clicks "flex-direction: column" button
+User clicks "flex-direction: column"
   │
   ▼
-FlexControls.tsx → setFlexDirection("column")  [prop from useFlexStudio]
+FlexControls → setFlexDirection("column")  [from useFlexStudio]
   │
   ▼
-useFlexStudio.ts → dispatch(setFlexDirection("column"))
+useFlexStudio → dispatch(setFlexDirection("column"))
   │
   ▼
-flexSlice.ts reducer
-  ├─ pushHistory(state)      [saves current snapshot to past[]]
-  ├─ If selectedContainerId → updateNestedProperty(items, id, "flexDirection", "column")
+flexSlice reducer
+  ├─ pushHistory(state)
+  ├─ If selectedContainerId → updateNestedProperty(...)
   └─ Else → state.flexDirection = "column"
   │
   ▼
-Redux store updated → React re-renders only subscribed components
-  │
-  ├─ FlexDisplay (subscribed via useFlexStudio) → re-renders canvas
-  └─ FlexStudio useEffect → calls generateFlexboxCode → onCodeGenerate → CodeOutput re-renders
+Redux store → FlexDisplay re-renders + FlexStudio useEffect → generateFlexboxCode → CodeOutput
 ```
 
 ### Learning Mode — answer submission
 
 ```
-User clicks answer option
+User clicks answer
   │
   ▼
-ChallengeEngine.tsx handleAnswer(index)
-  ├─ setSelectedAnswer(index)          [local state → triggers re-render with feedback]
-  ├─ newAnswers = { ...sessionAnswers, [challenge.id]: correct }
-  ├─ setSessionAnswers(newAnswers)
-  ├─ if correct → setSessionCorrect(n + 1)
-  └─ setProgress(prev => {
-       globalStreak: correct ? prev.globalStreak + 1 : 0,
-       levels: prev.levels   [levels only saved on session complete]
-     })
-     └─ saveProgress(updated)          [writes to localStorage key "css-master-v2"]
+ChallengeEngine.handleAnswer(index)
+  ├─ setSelectedAnswer / setSessionAnswers / setSessionCorrect
+  └─ saveProgress() → localStorage("css-master-v2")
 
-On final answer (currentIndex + 1 >= challenges.length):
-  handleNext() → setProgress(prev => {
-    levels: {
-      ...prev.levels,
-      ["flexbox-beginner"]: { bestCorrect, totalChallenges, attempts, lastAnswers }
-    }
-  }) → saveProgress → setScreen("completion")
+On final answer:
+  handleNext() → saveProgress({ levels: { "flexbox-beginner": { bestCorrect, ... } } })
+              → setScreen("completion")
 ```
 
 ### Certificate unlock check
@@ -336,82 +250,57 @@ learning/page.tsx mounts
 useEffect → localStorage.getItem("css-master-v2")
   │
   ▼
-Parse → check levels object has all 6 keys:
-  ["flexbox-beginner", "flexbox-intermediate", "flexbox-advanced",
-   "grid-beginner",    "grid-intermediate",    "grid-advanced"]
+Parse → count completed levels → setCompletedCount(n)   // 0–6
+       → all 6 present? → setAllComplete(bool)
+       → sum bestCorrect/totalChallenges → setScore({ correct, total })
   │
-  ├─ All present → setAllComplete(true) → CertificateBanner renders
-  └─ Missing any → banner stays hidden
+  ├─ allComplete = false → locked card (dashed border, lock icon, N/6 dots)
+  └─ allComplete = true  → gradient card with name input + Download button
 
-User clicks "Download Certificate"
+User types name, clicks Download
   │
   ▼
-downloadCertificate() [utils/certificate.ts]
-  ├─ createElement("canvas") 800×560
-  ├─ drawCertificate(ctx) — pure Canvas 2D drawing
-  └─ canvas.toDataURL("image/png") → <a download> click → PNG saved
+downloadCertificate({ name, score }) [utils/certificate.ts]
+  ├─ createElement("canvas") 800×600
+  ├─ drawCertificate(ctx, { name, score })
+  │     ├─ "Presented to [name]"
+  │     └─ "with a score of X/Y (Z%)"  ← only if score provided
+  └─ toDataURL → <a download="layout-lab-certificate.png"> click → PNG saved
 ```
 
 ---
 
 ## 5. TypeScript Type System
 
-All types live in `src/utils/types.ts`. There is no module-level re-export — import directly from `@/utils/types`.
-
-### Core domain types
+All types live in `src/utils/types.ts`. Import directly from `@/utils/types`.
 
 ```typescript
-// Layout types
 type LayoutMode   = "flex" | "grid" | "position"
 type OutputFormat = "tailwind" | "css" | "bootstrap"
-
-// Flex property types (string unions, not enums)
 type FlexDirection  = "row" | "column" | "row-reverse" | "column-reverse"
 type JustifyContent = "flex-start" | "flex-end" | "center" | ...
 type AlignItems     = "flex-start" | "flex-end" | "center" | "stretch" | "baseline"
-type AlignContent   = "normal" | "flex-start" | ...
 type FlexWrap       = "nowrap" | "wrap" | "wrap-reverse"
-type AlignSelf      = "auto" | "flex-start" | ...
 
-// The main flex item model
 interface FlexContainer {
-  id: string
-  color: string
-  flexGrow: number;  flexShrink: number;  flexBasis: string
-  alignSelf: AlignSelf;  order: number
-  isContainer: boolean
-  childItems: FlexContainer[]          // recursive
-  // Optional — only set when isContainer === true:
+  id: string; color: string
+  flexGrow: number; flexShrink: number; flexBasis: string
+  alignSelf: AlignSelf; order: number
+  isContainer: boolean; childItems: FlexContainer[]  // recursive
   flexDirection?: FlexDirection; justifyContent?: JustifyContent; ...
-  // Optional — explicit sizing:
-  width?: string | number;  widthUnit?: "px" | "%"
+  width?: string | number; widthUnit?: "px" | "%"
   height?: string | number; heightUnit?: "px" | "%"
 }
 
-// Serializable snapshot for undo/redo
-interface FlexSnapshot { items, flexDirection, justifyContent, ... }
-
-// Grid types
 interface GridConfig { cols, rows, colGap, rowGap, padding }
 interface Zone { start: GridPosition; end: GridPosition; current?: boolean }
-```
 
-### Function types
-
-```typescript
-// Used as props in FlexItem, FlexDisplay, FlexStudio:
 type ItemModificationFunction = (
   itemId: string,
   propertyName: keyof FlexContainer,
-  value: FlexContainer[keyof FlexContainer]   // fully typed, no `any`
+  value: FlexContainer[keyof FlexContainer]
 ) => void
-
-type DragEventHandler = (e: React.DragEvent<HTMLDivElement>, itemId: string) => void
 ```
-
-### Component prop interfaces
-
-Every component that accepts props has an interface in `types.ts`. The naming convention is `{ComponentName}Props`, e.g., `FlexDisplayProps`, `GridControlsProps`. Check `types.ts` before creating a new prop interface inline.
 
 ---
 
@@ -419,50 +308,36 @@ Every component that accepts props has an interface in `types.ts`. The naming co
 
 ### Data (`src/data/challenges.ts`)
 
-Pure TypeScript — no React, no JSX, no side effects. Currently **30 challenges**: Flexbox (15) and CSS Grid (15), each split across 3 difficulty levels (5 per level).
+Pure TypeScript — no React, no side effects. **30 challenges**: Flexbox (15) + CSS Grid (15), 3 difficulty levels × 5 challenges each.
 
 ```typescript
 interface Challenge {
-  id: string           // kebab-case, category-prefixed: "flex-01", "grid-03"
+  id: string           // "flex-01" | "grid-03" — never reuse
   category: Category   // "flexbox" | "grid"
   difficulty: Difficulty
-  title: string        // short label shown in the card header
-  question: string     // the actual question asked
-  property: string     // CSS property being tested (shown as a coloured badge)
-  preview: ChallengePreview  // visual demo configuration
-  options: string[]    // 3–4 answer strings (CSS declarations)
+  title: string
+  question: string
+  property: string     // CSS property tested (shown as badge)
+  preview: ChallengePreview
+  options: string[]    // 3–4 choices
   correctIndex: number // 0-based
-  explanation: string  // shown after answering — explains WHY
-}
-
-interface ChallengePreview {
-  containerStyle: React.CSSProperties  // inline styles on the preview container
-  containerClass?: string              // optional Tailwind classes
-  items: PreviewItem[]
-}
-
-interface PreviewItem {
-  label: string        // text inside the box
-  color: string        // Tailwind bg class: "bg-indigo-400"
-  className?: string   // extra Tailwind classes for per-item overrides
+  explanation: string  // shown after answering
 }
 ```
 
-**The preview renders real CSS** — no mocks or illustrations. `containerStyle` is applied as an inline style, which means any valid `React.CSSProperties` works.
+**Previews render real CSS** — `containerStyle` is applied as an inline style, so any valid `React.CSSProperties` works.
 
 ### Engine (`src/components/learning/ChallengeEngine.tsx`)
 
 **localStorage key:** `"css-master-v2"`
 
-**Stored shape:**
 ```typescript
 interface StoredProgress {
-  levels: Partial<Record<LevelKey, LevelRecord>>;  // "flexbox-beginner", etc.
+  levels: Partial<Record<LevelKey, LevelRecord>>;
   globalStreak: number;
 }
-
 type LevelKey = `${Category}-${Difficulty}`;
-// e.g. "flexbox-beginner" | "flexbox-intermediate" | "grid-advanced" | ...
+// 6 possible keys: "flexbox-beginner" ... "grid-advanced"
 
 interface LevelRecord {
   bestCorrect: number;
@@ -472,21 +347,7 @@ interface LevelRecord {
 }
 ```
 
-State inside the engine (all local, nothing in Redux):
-
-| State | Type | Purpose |
-|---|---|---|
-| `screen` | `"level-select" \| "quiz" \| "completion"` | Which of the 3 screens to show |
-| `difficulty` | `Difficulty \| null` | Currently active difficulty |
-| `currentIndex` | `number` | Which challenge is active |
-| `selectedAnswer` | `number \| null` | `null` = unanswered |
-| `sessionCorrect` | `number` | Score for this session |
-| `sessionAnswers` | `Record<string, boolean>` | Per-challenge result this session |
-| `progress` | `StoredProgress` | Loaded from `localStorage` on mount |
-
-**Level key format:** `"flexbox-beginner"`, `"flexbox-intermediate"`, `"flexbox-advanced"`, `"grid-beginner"`, `"grid-intermediate"`, `"grid-advanced"`. There are exactly 6 possible keys.
-
-**Resetting a level:** The "Reset" (trash) button on the level select screen calls `resetLevel(category, difficulty)` which deletes the matching key from `progress.levels` and writes back to `localStorage`.
+All engine state is local — nothing in Redux.
 
 ---
 
@@ -494,51 +355,49 @@ State inside the engine (all local, nothing in Redux):
 
 ### Overview
 
-`FlexLearn.tsx` and `GridLearn.tsx` are **read-only, fully self-contained** learning guides. They use only local `useState` — no Redux, no `localStorage`. Each file is structured as a list of `<Sec>` sections with a horizontal table-of-contents nav at the top.
+`FlexLearn.tsx` and `GridLearn.tsx` are self-contained reading guides. They use `useState` + `useEffect` — no Redux, no `localStorage`. Each has a sticky sidebar (desktop) or horizontal pill nav (mobile), with `IntersectionObserver` tracking the active section.
 
-### Pattern: `InteractiveDemo`
+**Color palettes:**
+- FlexLearn — sky (`bg-sky-500`, `border-sky-500`, `dark:bg-sky-950/30`)
+- GridLearn — violet (`bg-violet-600`, `border-violet-500`, `dark:bg-violet-950/30`)
 
-The key component in each guide is the `InteractiveDemo` generic:
+### Navigation — Sticky Sidebar
 
-```typescript
-function InteractiveDemo<T extends string>({
-  values,    // readonly T[] — the CSS values to cycle through
-  initial,   // T — the default selected value
-  render,    // (val: T) => React.CSSProperties — applied to the demo container
-  cssLine,   // (val: T) => string — shown in the "live:" readout below the demo
-  count,     // number of boxes to render (default 3 for flex, 6 for grid)
-}: ...)
-```
+Each file has a `TOC` array of `{ id, label }`. On `md+` screens a `w-44 sticky top-20` sidebar renders on the left; the content is `flex-1 min-w-0`. On mobile (`< md`) the same TOC renders as horizontal pills above the content.
 
-Clicking a value button calls `setActive(v)`, which re-renders the demo container with the new inline style. The `transition-all duration-300` class gives the smooth animated feel.
-
-### Pattern: `ValCard`
-
-Static comparison cards — one per value — used alongside `InteractiveDemo` to give a side-by-side visual overview of all values at once:
+**Active section tracking:**
 
 ```typescript
-<ValCard value="flex-start" desc="Packed to the start (default)">
-  <MiniDemo style={{ justifyContent: "flex-start" }} />
-</ValCard>
+useEffect(() => {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          setActiveId(entry.target.id.slice("flex-".length)); // or "grid-"
+        }
+      }
+    },
+    { rootMargin: "-80px 0px -75% 0px", threshold: 0 }
+  );
+  TOC.forEach(({ id }) => {
+    const el = document.getElementById(`flex-${id}`);
+    if (el) observer.observe(el);
+  });
+  return () => observer.disconnect();
+}, []);
 ```
+
+`rootMargin: "-80px 0px -75% 0px"` means a section becomes active when its heading enters the upper ~25% of the viewport (below the fixed 64px navbar).
 
 ### Pattern: `Sec`
 
-Section wrapper that:
-1. Provides an `id` attribute for anchor navigation (prefixed `flex-` or `grid-`)
-2. Renders a `<Badge>` with the property name
-3. Renders the title and description
-4. Adds `scroll-mt-4` so the header is not hidden under the sticky tab bar
-
-### Table of Contents
-
-Each file has a `TOC` array of `{ id, label }` objects rendered as anchor links. The `href` is `#flex-${id}` or `#grid-${id}` — matching the `id` attribute on each `<Sec>`.
+Section wrapper: provides `id` for anchors, renders `<Badge>`, title, description. Uses `scroll-mt-20` (80px) so anchor jumps clear the fixed navbar.
 
 ### Adding a new property section
 
-1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array.
-2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block in the JSX.
-3. Inside: use `<InteractiveDemo>` for clickable demo, `<ValCard>` grid for static comparisons, `<CodeBlock>` for the code example.
+1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array — sidebar + mobile nav update automatically.
+2. Add `<Sec id="my-prop" ...>` inside the `<div className="flex-1 min-w-0 space-y-8">` content column.
+3. Inside: `<InteractiveDemo>` for a clickable demo, `<ValCard>` grid for static comparisons, `<CodeBlock>` for the code example.
 4. No other file needs to change.
 
 ---
@@ -550,20 +409,29 @@ Each file has a `TOC` array of `{ id, label }` objects rendered as anchor links.
 Pure browser utility — no React, no external dependencies. Uses the native **Canvas 2D API**.
 
 ```typescript
-export function downloadCertificate(): void
+interface CertificateOptions {
+  name: string;                                    // printed on the certificate
+  score?: { correct: number; total: number };      // optional score line
+}
+
+export function downloadCertificate(opts: CertificateOptions): void
 ```
 
-Internally it calls `drawCertificate(ctx: CanvasRenderingContext2D)` which is a module-level function (not a closure) to avoid TypeScript's null-narrowing limitations with nested functions.
+Downloaded file: `layout-lab-certificate.png`.
 
-### Canvas layout (800 × 560 px)
+### Canvas layout (800 × 600 px)
 
 ```
 ┌──────────────── gradient bar ─────────────────┐
 │                                               │
-│  ⌐ corner    CSS MASTER           corner ¬   │
+│  ⌐ corner    LAYOUT LAB           corner ¬   │
 │              Certificate of Completion        │
 │          ──────── gradient rule ────────      │
-│          This certifies the successful...     │
+│                  Presented to                 │
+│               [ Recipient Name ]              │
+│       with a score of X/Y (Z%)  ← optional   │
+│          ──────── thin rule ────────          │
+│           for successfully completing         │
 │              All CSS Layout Challenges        │
 │          Flexbox · CSS Grid · Beginner...     │
 │                Awarded on <date>              │
@@ -571,11 +439,11 @@ Internally it calls `drawCertificate(ctx: CanvasRenderingContext2D)` which is a 
 │                    │ ★  │  ← radial gradient  │
 │                    │CERT│     seal            │
 │                    ╰────╯                     │
-│                  cssmaster.dev                │
+│                  layoutlab.dev                │
 └──────────────── gradient bar ─────────────────┘
 ```
 
-### Unlock logic (`src/app/learning/page.tsx`)
+### Unlock logic (`learning/page.tsx`)
 
 ```typescript
 const ALL_LEVEL_KEYS = [
@@ -583,12 +451,19 @@ const ALL_LEVEL_KEYS = [
   "grid-beginner",    "grid-intermediate",    "grid-advanced",
 ] as const;
 
-// On mount + on storage events:
-const levels = JSON.parse(localStorage.getItem("css-master-v2")).levels ?? {};
-const allComplete = ALL_LEVEL_KEYS.every((k) => k in levels);
+// On mount + storage events:
+const completedCount = ALL_LEVEL_KEYS.filter((k) => k in levels).length; // 0–6
+const allComplete    = completedCount === ALL_LEVEL_KEYS.length;
+
+// Score (passed to the certificate):
+let correct = 0, total = 0;
+ALL_LEVEL_KEYS.forEach((key) => {
+  const rec = levels[key]; // LevelRecord | undefined
+  if (rec) { correct += rec.bestCorrect; total += rec.totalChallenges; }
+});
 ```
 
-`allComplete = true` when every one of the 6 level keys has been attempted at least once (any score). The `storage` event listener keeps the banner in sync if the user completes a level in a different tab.
+Certificate section is **always rendered**: locked (grey dashed border, lock icon, N/6 dots) until `allComplete`, then unlocked with a sky gradient, name input, and download button.
 
 ---
 
@@ -601,110 +476,68 @@ studio/page.tsx
   ├── LayoutSelector            tab: flex | grid | position
   └── [two-column grid]
       ├── StudioContent
-      │     ├── FlexStudio      (when selectedLayout === "flex")
-      │     │     ├── FlexControls
-      │     │     │     ├── DirectionControls
-      │     │     │     ├── SpreadControls
-      │     │     │     ├── AlignControls
-      │     │     │     ├── AlignContentControls
-      │     │     │     └── WrapControls
-      │     │     └── FlexDisplay
-      │     │           └── FlexItem (recursive)
-      │     │                 └── ItemProperties (accordion panel)
-      │     ├── GridStudio      (when selectedLayout === "grid")
-      │     │     ├── GridControls
-      │     │     └── GridDisplay
-      │     │           ├── Cell (per grid cell)
-      │     │           └── Preview (zone overlay)
-      │     └── PositionStudio  (when selectedLayout === "position")
+      │     ├── FlexStudio  → FlexControls + FlexDisplay → FlexItem (recursive)
+      │     ├── GridStudio  → GridControls + GridDisplay → Cell + Preview
+      │     └── PositionStudio
       └── CodeOutput            always visible on the right
 ```
 
 ### Code generation trigger
 
-Both `FlexStudio` and `GridStudio` have a `useEffect` that fires whenever their relevant state changes:
-
 ```typescript
 // FlexStudio.tsx
 useEffect(() => {
-  const code = generateFlexboxCode(
-    { flexDirection, justifyContent, ..., items },
-    outputFormat
-  );
-  onCodeGenerate(code);   // lifts result to studio/page.tsx
-}, [flexDirection, justifyContent, ..., outputFormat, onCodeGenerate]);
+  const code = generateFlexboxCode({ flexDirection, ..., items }, outputFormat);
+  onCodeGenerate(code);
+}, [flexDirection, ..., outputFormat, onCodeGenerate]);
 ```
 
-`onCodeGenerate` is a `useCallback`-stabilized setter from `studio/page.tsx`. The output format selector is local state in `page.tsx` — changing it re-triggers this effect.
-
-### Flex item nesting
-
-`FlexContainer.isContainer` converts any item into a sub-flex-container. The `toggleGroup` reducer enforces a max depth of 2 (checked by `findItemById` depth before the mutation). The `FlexItem` component renders recursively: if `item.isContainer && item.childItems.length > 0`, it renders its children as nested `FlexItem`s.
-
-`selectedContainerId` tracks which sub-container's properties the controls are editing. When `null`, the root container is active. `selectActiveContainerProps` (a memoized selector) returns the right property set for whichever is active.
+`onCodeGenerate` is a `useCallback`-stabilized setter from `studio/page.tsx`. Changing the output format re-triggers the effect.
 
 ---
 
 ## 10. Code Generator
 
-**File:** `src/utils/codeGenerator.ts`
+**File:** `src/utils/codeGenerator.ts` — pure functions, no side effects:
 
-Pure functions — no side effects, no React:
+| Export | Output |
+|---|---|
+| `generateFlexboxCode` | Tailwind classes / native CSS + HTML + JSX |
+| `generateGridCode` | Tailwind classes / native CSS + HTML + JSX |
+| `generatePositionCode` | CSS string or `{ css, html }` |
 
-| Export | Input | Output |
-|---|---|---|
-| `generateFlexboxCode` | `EnhancedFlexboxProps`, `OutputFormat` | `{ html, jsx }` or `{ css, html, jsx }` |
-| `generateGridCode` | `GridProps`, `OutputFormat` | `{ html, jsx }` or `{ css, html, jsx }` |
-| `generatePositionCode` | `PositionProps`, `OutputFormat` | `string` or `{ css, html }` |
-
-The `OutputFormat` drives three code paths:
-
-1. **`"tailwind"`** — builds class name arrays using the `tailwindMap` lookup table, outputs `<div class="...">` (HTML) and `<div className="...">` (JSX).
-2. **`"css"`** — converts camelCase `React.CSSProperties` keys to kebab-case, outputs a `<style>` block + HTML + JSX.
-3. **`"bootstrap"`** — uses the `bootstrapMap` lookup table, outputs `<div class="d-flex ...">`.
-
-For the Flexbox generator, `generateNestedItems` is a recursive helper that walks the `FlexContainer` tree and outputs the correct markup for each level.
+Three code paths driven by `OutputFormat`: `"tailwind"` (class arrays), `"css"` (kebab-case properties), `"bootstrap"` (bootstrapMap lookup).
 
 ---
 
 ## 11. Routing & Pages
 
-| Route | Server/Client | Key state |
-|---|---|---|
-| `/` | `"use client"` (for animations) | `selectedLayout`, `progress`, `isVisible` |
-| `/learning` | `"use client"` | `category`, `mode` (`"learn" \| "sandbox" \| "challenge"`), `allComplete` |
-| `/studio` | `"use client"` | `selectedLayout`, `outputFormat`, `generatedCode`, `copiedState` |
+| Route | Key local state |
+|---|---|
+| `/` | `selectedLayout`, `progress`, `isVisible` |
+| `/learning` | `category`, `mode`, `allComplete`, `completedCount`, `score`, `userName` |
+| `/studio` | `selectedLayout`, `outputFormat`, `generatedCode` |
 
-The `/learning` page starts in `"learn"` mode so first-time users land on the reading guide. `mode` is local state — it resets on navigation away and back.
+All pages are statically prerendered. The `"use client"` directive is needed for interactivity but does not prevent static generation.
 
-All pages are **statically prerendered** (`○` in build output). No server-side data fetching. The `"use client"` directive is needed for interactivity but does not prevent static generation.
-
-The `ReduxProvider` is rendered inside `<main>` in `layout.tsx` (not at the root) to isolate the client boundary and keep `Navigation` and `Footer` as server-renderable.
+`ThemeProvider` wraps the entire app inside `layout.tsx`. It provides a `useTheme()` hook consumed by `Navigation.tsx` (dark-mode toggle). The blocking inline `<script>` in `<head>` reads `localStorage` before React hydrates to set `class="dark"` on `<html>` — preventing flash of unstyled content.
 
 ---
 
 ## 12. Styling Conventions
 
-**Tailwind-first.** Inline styles are only used for values that change at runtime (flex container styles, grid template strings, item colours).
+**Tailwind-first.** Inline styles only for runtime-dynamic values (flex container styles, grid template strings, item colours).
 
-**Class construction:** Multi-condition class strings use array + `.filter(Boolean).join(" ")` rather than template literals or `clsx`:
-
-```tsx
-className={[
-  "base-classes",
-  isActive ? "active-classes" : "",
-  hasError ? "error-classes" : "",
-].filter(Boolean).join(" ")}
-```
+**Dark mode:** Uses Tailwind's `dark:` variant. The `dark` class is toggled on `<html>` by `ThemeProvider`. Follow the existing file patterns:
+- Surfaces: `bg-white dark:bg-slate-900`
+- Borders: `border-slate-200 dark:border-slate-800`
+- Text: `text-slate-700 dark:text-slate-300`
+- Flex accent: `sky-*` / `dark:sky-*`
+- Grid accent: `violet-*` / `dark:violet-*`
 
 **Custom animations** in `tailwind.config.ts`:
-- `animate-slow-spin` — 20s spin (hero background blobs)
-- `animate-slow-spin-reverse` — 25s reverse spin
-- `animate-fadeIn` / `animate-fadeOut` — used in mobile code-scroll hint
-
-**Global CSS** (`app/globals.css`): Only Tailwind directives and the `animate-float` keyframe.
-
-**Studio CSS** (`app/style.css`): Grid studio cell styles that can't be expressed in Tailwind (`.cell`, `.selected`, `.current` for the drag-select visualisation).
+- `animate-slow-spin` / `animate-slow-spin-reverse` — hero background blobs
+- `animate-fadeIn` / `animate-fadeOut` — mobile code-scroll hint
 
 ---
 
@@ -712,49 +545,29 @@ className={[
 
 ### Add a new challenge
 
-1. Open `src/data/challenges.ts`.
-2. Add a `Challenge` object to `flexChallenges` or `gridChallenges`.
-3. Use a unique `id` following the pattern `flex-NN` / `grid-NN` (current max: `flex-15`, `grid-15`).
-4. Test the visual preview using inline `containerStyle` + `items`.
-5. That is all — no other file needs to change.
+1. Open `src/data/challenges.ts`, add a `Challenge` to `flexChallenges` or `gridChallenges`.
+2. Use a unique `id` (`flex-NN` / `grid-NN`, current max: `flex-15`, `grid-15`).
+3. Done — no other file needs to change.
 
-### Add a new learn section to FlexLearn or GridLearn
+### Add a new learn section
 
-1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array near the top of the file.
-2. Add a `<Sec id="my-prop" badge="my-property" title="..." desc={...}>` block in the JSX.
-3. Inside the section, add one of:
-   - `<InteractiveDemo values={[...]} initial={...} render={v => ({...})} cssLine={v => ...} />` — for a clickable live demo
-   - A `<div className="grid ...">` of `<ValCard>` components — for a static side-by-side comparison
-   - Both — interactive demo first, then a static grid of all values
-4. End the section with `<CodeBlock code={`...`} />`.
-5. No other file needs to change.
+1. Add `{ id: "my-prop", label: "my-property" }` to the `TOC` array.
+2. Add `<Sec id="my-prop" ...>` inside the `<div className="flex-1 min-w-0 space-y-8">` content column.
+3. Inside: `<InteractiveDemo>`, `<ValCard>` grid, `<CodeBlock>`.
+4. Done — sidebar updates automatically.
 
-### Add a new output format (e.g., "styled-components")
+### Add a new output format
 
-1. Add `"styled-components"` to `OutputFormat` in `src/utils/types.ts`.
-2. Add a `styledComponentsMap` in `src/utils/codeGenerator.ts`.
-3. Add the code path in `generateFlexboxCode` / `generateGridCode`.
-4. Add the format button to `AVAILABLE_FORMATS` in `src/components/studio/CodeOutput.tsx`.
-5. Handle rendering in `CodeOutput`'s code-block section.
+1. Add the literal to `OutputFormat` in `src/utils/types.ts`.
+2. Add a lookup map + code path in `src/utils/codeGenerator.ts`.
+3. Add the format button to `AVAILABLE_FORMATS` in `src/components/studio/CodeOutput.tsx`.
 
-### Add a new flex property control
-
-1. Create a `MyControl.tsx` in `src/components/studio/flex/` following the pattern of `DirectionControls.tsx` — accepts `value`, `setValue`, `colors`, `svg` props.
-2. Add the matching prop types to `FlexControlsProps` in `src/utils/types.ts`.
-3. Wire it into `FlexControls.tsx`.
-4. Add the corresponding action to `flexSlice.ts` and the property to `FlexState`.
-5. Update `selectActiveContainerProps` in `flexSelectors.ts` to include the new property.
-6. Expose it via `useFlexStudio.ts`.
-7. Add it to `generateFlexboxCode` in `codeGenerator.ts`.
-
-### Add state persistence (localStorage) for the Studio
-
-Currently Studio state resets on page refresh. To persist Redux state:
+### Add state persistence for the Studio
 
 1. `npm install redux-persist`
-2. Wrap the flex/grid reducers with `persistReducer` in `store/index.ts`.
+2. Wrap reducers with `persistReducer` in `store/index.ts`.
 3. Add `<PersistGate>` inside `ReduxProvider.tsx`.
-4. Consider blacklisting `draggedItemId`, `targetItemId`, `isDragging`, `past`, `future` from persistence to keep storage clean.
+4. Blacklist `draggedItemId`, `targetItemId`, `isDragging`, `past`, `future`.
 
 ---
 
@@ -763,11 +576,8 @@ Currently Studio state resets on page refresh. To persist Redux state:
 | Area | Current state | Path forward |
 |---|---|---|
 | **Studio persistence** | State resets on refresh | Add `redux-persist` (see recipe above) |
-| **Testing** | No test runner configured | Add Vitest + React Testing Library; test pure functions (`generateFlexboxCode`, `findItemById`, reducers) first |
-| **Position Studio** | Hidden tab (no `LayoutSelector` entry) | Uncomment in `LayoutSelector.tsx` and add position challenges |
-| **Bootstrap format** | Code path exists in generator, not exposed in UI | Add to `AVAILABLE_FORMATS` in `CodeOutput.tsx` |
-| **ResizeObserver** | `CodeBlock` uses `setTimeout` for measurements | Replace with `ResizeObserver` for more accurate overflow detection |
-| **Error boundaries** | None | Wrap `FlexStudio` and `GridStudio` in an `ErrorBoundary` to prevent full-page crashes |
-| **Accessibility** | Drag-and-drop is mouse-only | Implement keyboard-based reordering with arrow keys in `FlexDisplay` |
-| **Learn guide animations** | CSS transitions only (no scroll-triggered effects) | Add Intersection Observer to animate sections into view as the user scrolls |
-| **Certificate name field** | Certificate prints generic text, no user name | Add an optional name input before download |
+| **Testing** | No test runner configured | Add Vitest + React Testing Library; start with pure functions |
+| **Position Studio** | Hidden tab | Uncomment in `LayoutSelector.tsx` and add position challenges |
+| **Bootstrap format** | Generator exists, not exposed in UI | Add to `AVAILABLE_FORMATS` in `CodeOutput.tsx` |
+| **Accessibility** | Drag-and-drop is mouse-only | Keyboard reordering with arrow keys in `FlexDisplay` |
+| **Learn guide animations** | Content is static after load | Scroll-triggered entry animations on `ValCard` components |
