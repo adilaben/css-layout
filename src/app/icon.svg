@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Sky-blue rounded-square background matching Navigation logo -->
+  <rect width="32" height="32" rx="7" fill="#0ea5e9"/>
+  <!-- Layers icon (Lucide Layers, scaled to 32×32) -->
+  <!-- Top layer: solid white diamond -->
+  <polygon points="16,7 25,11.5 16,16 7,11.5" fill="white"/>
+  <!-- Middle layer: white stroke -->
+  <polyline points="7,16 16,20.5 25,16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom layer: white stroke -->
+  <polyline points="7,20.5 16,25 25,20.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
