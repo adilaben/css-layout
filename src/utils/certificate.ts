@@ -161,7 +161,7 @@ function drawCertificate(ctx: CanvasRenderingContext2D, opts: CertificateOptions
   // Footer
   ctx.fillStyle = "#d1d5db";
   ctx.font = "12px Arial, sans-serif";
-  ctx.fillText("layoutlab.dev", W / 2, H - 24);
+  ctx.fillText("layoutlab.adilaben.com", W / 2, H - 24);
 }
 
 export function downloadCertificate(opts: CertificateOptions): void {
