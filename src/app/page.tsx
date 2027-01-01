@@ -124,23 +124,12 @@ const Home = () => {
                 </Link>
               </div>
 
-              {/* Social proof */}
-              <div className="flex items-center gap-3 pt-2">
-                <div className="flex -space-x-2.5">
-                  {["JD", "KM", "RS", "+5"].map((initials, i) => (
-                    <div key={initials}
-                      className={`w-8 h-8 rounded-full border-2 border-white dark:border-slate-950 flex items-center justify-center text-[10px] font-bold text-white ${
-                        ["bg-sky-500", "bg-amber-500", "bg-slate-500", "bg-slate-400 dark:bg-slate-600"][i]
-                      }`}
-                    >
-                      {initials}
-                    </div>
-                  ))}
-                </div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  Used by <span className="font-semibold text-slate-700 dark:text-slate-200">300+</span> developers
-                </p>
-              </div>
+              {/* Quick facts */}
+              <p className="pt-2 text-sm text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">Free</span>
+                <span className="mx-2" aria-hidden="true">·</span>No login
+                <span className="mx-2" aria-hidden="true">·</span>30 challenges
+              </p>
             </div>
 
             {/* Right — code preview */}
@@ -209,7 +198,7 @@ const Home = () => {
                         return (
                           <div key={i} className="pl-4">
                             {val ? (
-                              <><span className="text-amber-300">{prop}:</span><span className="text-emerald-400">{val};</span></>
+                              <><span className="text-amber-300">{prop}:</span><span className="text-emerald-400">{val.replace(/;\s*$/, "")};</span></>
                             ) : (
                               <span className="text-slate-500">{prop}</span>
                             )}
