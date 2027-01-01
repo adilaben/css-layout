@@ -124,7 +124,7 @@ export default function Home() {
             <span className="nm">{m.name}</span><span className="ct">{m.lessons.length} lessons</span></button>))}</div>
         <div className="lesbox"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}><h3 style={{ margin: 0 }}>{mod.name} · {mod.lessons.length} lessons</h3>
           <Link className="btn coral sm" href={"/lessons/?m=" + s.open}>Start this module →</Link></div>
-          <div className="les">{mod.lessons.map((x, j) => <span key={x}><b>{String(j + 1).padStart(2, "0")}</b>{x}</span>)}</div></div>
+          <div className="les">{mod.lessons.map((x, j) => <span key={x.title + j}><b>{String(j + 1).padStart(2, "0")}</b>{x.title}</span>)}</div></div>
       </div></section>
 
       <section className="sec" data-snap style={{ paddingTop: 0 }}><div className="wrap"><div className="sharew"><div><span className="eyebrow" style={{ background: "#fff", color: "#8A5A00" }}>Studio</span><h2>Every layout gets a link.</h2>

@@ -1,86 +1,73 @@
 "use client";
 import Link from "next/link";
 import { useEffect } from "react";
-import { COL, useMerge } from "./ui";
-import { FLEX_LESSONS as L, MODULES } from "./lessonsData";
+import { useMerge } from "./ui";
+import { MODULES, TOTAL_LESSONS } from "./lessonsData";
 
-const KEY = "layoutlab-lessons";
-const W = [90, 130, 70, 110, 80, 120], HH = [60, 100, 44, 80, 70, 52];
-type S = { i: number; vals: string[]; done: boolean[]; mod: number };
+const KEY = "layoutlab-lessons-v2";
+const id = (m: number, i: number) => `${m}-${i}`;
+type S = { mod: number; i: number; vals: Record<string, string>; done: Record<string, boolean> };
 
 export default function Lessons() {
-  const [s, set] = useMerge<S>({ i: 0, vals: L.map((l) => l.def), done: L.map(() => false), mod: 0 });
+  const [s, set] = useMerge<S>({ mod: 0, i: 0, vals: {}, done: {} });
 
   useEffect(() => {
+    let done: Record<string, boolean> = {};
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || "null") as { done?: boolean[] } | null;
-      const m = parseInt(new URLSearchParams(window.location.search).get("m") || "0", 10);
-      const done = L.map((_, k) => !!saved?.done?.[k]);
-      const first = done.findIndex((d) => !d);
-      set({ done, i: first < 0 ? 0 : first, mod: m >= 0 && m < MODULES.length ? m : 0 });
+      done = JSON.parse(localStorage.getItem(KEY) || "{}") as Record<string, boolean>;
+      // carry over progress from the first version (Flexbox only)
+      const old = JSON.parse(localStorage.getItem("layoutlab-lessons") || "null") as { done?: boolean[] } | null;
+      old?.done?.forEach((d, k) => { if (d) done[id(0, k)] = true; });
     } catch { /* storage blocked */ }
+    const q = new URLSearchParams(window.location.search), m = parseInt(q.get("m") || "", 10);
+    const mod = m >= 0 && m < MODULES.length ? m : 0;
+    const first = MODULES[mod].lessons.findIndex((_, k) => !done[id(mod, k)]);
+    set({ done, mod, i: first < 0 ? 0 : first });
   }, [set]);
-  const save = (done: boolean[]) => { try { localStorage.setItem(KEY, JSON.stringify({ done })); } catch { /* storage blocked */ } };
 
-  const l = L[s.i], v = s.vals[s.i], ok = v === l.goal;
-  const base: Record<string, string> = { display: "flex", "flex-direction": "row", "justify-content": "flex-start", "align-items": "flex-start", "flex-wrap": "nowrap", gap: "12px" };
-  if (s.i === 3) base["align-items"] = "stretch";
-  base[l.prop] = v;
-  const cstyle = Object.fromEntries(Object.entries(base).map(([k, x]) => [k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), x])) as React.CSSProperties;
-  const col = base["flex-direction"].startsWith("column");
-  const items = Array.from({ length: l.n }, (_, k) => {
-    const st: React.CSSProperties = { flex: "none", background: COL[k] };
-    if (col) Object.assign(st, { height: Math.round(HH[k] * 0.45), width: W[k] + 20 });
-    else if (l.prop === "flex-wrap") Object.assign(st, { width: W[k] + 60, height: 56, flexShrink: 1 });
-    else Object.assign(st, { flex: `0 1 ${W[k]}px`, minWidth: 30, height: base["align-items"] === "stretch" ? "auto" : HH[k] });
-    if (l.prop === "display" && v === "block") Object.assign(st, { marginBottom: 10, height: 44 });
-    return st;
-  });
+  const M = MODULES[s.mod], L = M.lessons[s.i], key = id(s.mod, s.i);
+  const v = s.vals[key] ?? L.def, ok = v === L.goal;
   const pick = (o: string) => {
-    const vals = s.vals.slice(); vals[s.i] = o;
-    const done = s.done.slice(); if (o === l.goal) done[s.i] = true;
-    set({ vals, done }); save(done);
+    const done = { ...s.done }; if (o === L.goal) done[key] = true;
+    set({ vals: { ...s.vals, [key]: o }, done });
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch { /* storage blocked */ }
   };
-  const doneN = s.done.filter(Boolean).length;
-  const ALL = MODULES[0].lessons, mod = MODULES[s.mod];
-  const go = (i: number) => { if (i >= 0 && i < L.length) { set({ i }); window.scrollTo({ top: 0, behavior: "smooth" }); } };
-  const show = l.prop === "display" ? [["display", v]] : [["display", "flex"], [l.prop, v]];
+  const go = (mod: number, i: number) => { set({ mod, i }); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const modDone = (m: number) => MODULES[m].lessons.filter((_, k) => s.done[id(m, k)]).length;
+  const allDone = Object.values(s.done).filter(Boolean).length;
+  const prev = s.i > 0 ? [s.mod, s.i - 1] : s.mod > 0 ? [s.mod - 1, MODULES[s.mod - 1].lessons.length - 1] : null;
+  const next = s.i < M.lessons.length - 1 ? [s.mod, s.i + 1] : s.mod < MODULES.length - 1 ? [s.mod + 1, 0] : null;
+  const lbl = (o: string) => L.labels?.[o] ?? o;
 
   return (
     <div className="wrap"><div className="lw">
       <aside className="side">
-        <div className="mtabs">{MODULES.map((m, k) => <button key={m.name} className={k === s.mod ? "on" : ""} onClick={() => set({ mod: k })}>{k === 4 ? "Sizing" : m.name}</button>)}</div>
-        <div className="prog"><span>{mod.name}</span><span>{s.mod === 0 ? doneN : 0} / {mod.lessons.length} done</span></div>
-        <div className="bar"><i style={{ width: (s.mod === 0 ? Math.round(doneN / 12 * 100) : 0) + "%" }} /></div>
-        <div className="llist">{mod.lessons.map((t, k) => {
-          const live = s.mod === 0 && k < L.length;
-          return <button key={t} className={"lrow " + (s.mod === 0 && k === s.i ? "on " : "") + (live ? "" : "lock")} onClick={() => live && go(k)} disabled={!live}>
-            <span className="n">{String(k + 1).padStart(2, "0")}</span><span>{t}</span><span className={"ck " + (live && s.done[k] ? "d" : "")}>{live && s.done[k] ? "✓" : ""}</span></button>;
-        })}</div>
+        <div className="mtabs">{MODULES.map((m, k) => <button key={m.name} className={k === s.mod ? "on" : ""} onClick={() => { const f = m.lessons.findIndex((_, j) => !s.done[id(k, j)]); go(k, f < 0 ? 0 : f); }}>{m.short}</button>)}</div>
+        <div className="prog"><span>{M.name}</span><span>{modDone(s.mod)} / {M.lessons.length} done</span></div>
+        <div className="bar"><i style={{ width: Math.round(modDone(s.mod) / M.lessons.length * 100) + "%" }} /></div>
+        <div className="llist">{M.lessons.map((l, k) => (
+          <button key={l.title + k} className={"lrow " + (k === s.i ? "on" : "")} onClick={() => go(s.mod, k)}>
+            <span className="n">{String(k + 1).padStart(2, "0")}</span><span>{l.title}</span><span className={"ck " + (s.done[id(s.mod, k)] ? "d" : "")}>{s.done[id(s.mod, k)] ? "✓" : ""}</span></button>))}</div>
+        <div className="prog" style={{ marginTop: 14, marginBottom: 0 }}><span>All modules</span><span>{allDone} / {TOTAL_LESSONS}</span></div>
       </aside>
-      <div className="lmain">{s.mod === 0 ? <>
-        <div className="crumb">Lessons / Flexbox / Lesson {s.i + 1} of 12</div>
-        <h1><code>{l.prop === "display" ? "display: flex" : l.prop}</code></h1>
-        <p className="explain">{l.explain}</p>
+      <div className="lmain">
+        <div className="crumb">Lessons / {M.name} / Lesson {s.i + 1} of {M.lessons.length}</div>
+        <h1><code>{L.title}</code></h1>
+        <p className="explain">{L.explain}</p>
         <div className="demo"><div className="dstage">
-          <div className="dcont" style={cstyle}>{items.map((st, k) => <div key={k} className="it" style={st}>{k + 1}</div>)}</div>
-          <div className="prop"><span className="pn">{l.prop}</span><div className="opts">{l.opts.map((o) => <button key={o} className={o === v ? "on" : ""} onClick={() => pick(o)}>{o}</button>)}</div></div>
-          <div className={"task " + (ok ? "ok" : "")}><b className="t">{ok ? "DONE" : "YOUR TURN"}</b><span>{ok ? "Nice, that’s it. This lesson is complete." : l.task}</span></div></div>
+          {L.demo(v)}
+          <div className="prop"><span className="pn">{L.prop}</span><div className="opts">{L.opts.map((o) => <button key={o} className={o === v ? "on" : ""} onClick={() => pick(o)}>{lbl(o)}</button>)}</div></div>
+          <div className={"task " + (ok ? "ok" : "")}><b className="t">{ok ? "DONE" : "YOUR TURN"}</b><span>{ok ? "Nice, that’s it. This lesson is complete." : L.task}</span></div></div>
           <div className="dside"><div className="codebox"><div className="ch"><span className="dots"><i /><i /><i /></span><span>lesson.css</span></div>
-            <div className="code"><div><span className="sel">.container</span> {"{"}</div>{show.map(([p, x]) => <div key={p} className="ln"><span className="p">{p}</span>: <span className="v">{x}</span>;</div>)}<div>{"}"}</div></div></div>
-            <div className="good"><b>Good to know</b>{l.tip}</div></div></div>
+            <div className="code">{L.code(v).map((b, bi) => <div key={bi} style={{ marginBottom: 6 }}><div><span className="sel">{b.sel}</span> {"{"}</div>
+              {b.lines.map(([p, x]) => <div key={p} className="ln"><span className="p">{p}</span>{x.startsWith("{") ? " " : ": "}<span className="v">{x}</span>{x.startsWith("{") ? "" : ";"}</div>)}<div>{"}"}</div></div>)}</div></div>
+            <div className="good"><b>Good to know</b>{L.tip}</div></div></div>
         <div className="lnav">
-          <button className="btn line" onClick={() => go(s.i - 1)} disabled={s.i === 0}>← {s.i > 0 ? ALL[s.i - 1] : "First lesson"}</button>
-          {s.i < L.length - 1 ? <button className="btn coral" onClick={() => go(s.i + 1)}>Next: {ALL[s.i + 1]} →</button>
+          {prev ? <button className="btn line" onClick={() => go(prev[0], prev[1])}>← {MODULES[prev[0]].lessons[prev[1]].title}</button> : <span />}
+          {next ? <button className="btn coral" onClick={() => go(next[0], next[1])}>Next: {next[0] !== s.mod ? MODULES[next[0]].name + " · " : ""}{MODULES[next[0]].lessons[next[1]].title} →</button>
             : <Link className="btn coral" href="/challenges/">Test yourself in Challenges →</Link>}
         </div>
-      </> : <>
-        <div className="crumb">Lessons / {mod.name}</div><h1><code>{mod.name}</code></h1>
-        <p className="explain">{mod.intro}</p>
-        <div className="soonbox"><div className="sb1"><b>Coming next</b>These lessons get the same live demo, CSS panel, “Your turn” task and tip as Flexbox.</div>
-          <div className="les">{mod.lessons.map((x, k) => <span key={x}><b>{String(k + 1).padStart(2, "0")}</b>{x}</span>)}</div>
-          <button className="btn coral sm" onClick={() => set({ mod: 0 })}>Back to Flexbox</button></div>
-      </>}</div>
+      </div>
     </div></div>
   );
 }
